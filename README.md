@@ -2,6 +2,8 @@
 
 December 6, 2026
 
+**Try it:** [levibe.github.io/dawn-calendar](https://levibe.github.io/dawn-calendar/) shows today's date, the year at a glance and a date converter.
+
 ## Summary
 
 The Gregorian calendar makes planning irregular, starts the year at no cosmic marker, and takes its names from one empire, Rome. The Dawn Calendar answers each in turn: it divides the year into 13 months of exactly 4 weeks, starts each year at the March equinox, and names its months after virtues. It is adopted in two phases. While it runs alongside the Gregorian calendar, it keeps the shared seven-day week, so a Monday is a Monday for everyone, and adds its extra days as a whole leap week. Once it is the civil standard, there is no other week to stay in step with: the extra days can sit outside the week, and each year can start on the equinox day itself. The name evokes sunrise at the equinox, a new era for intelligence, and the cosmic dawn, when the universe's first stars formed.
@@ -218,7 +220,7 @@ Year Day and Leap Day (Phase 2) or a leap week (Phase 1) fill the days between M
 
 ## Website
 
-`index.html` is a static page that explains the calendar, with today's date, a year view and a date converter. To run it locally:
+The site is live at [levibe.github.io/dawn-calendar](https://levibe.github.io/dawn-calendar/), published from `main` with GitHub Pages. `index.html` is a static page that explains the calendar, with today's date, a year view and a date converter. To run it locally:
 
 ```sh
 python3 -m http.server
