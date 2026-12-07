@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Dawn Calendar</title>
+    <meta
+      name="description"
+      content="A proposed calendar: 13 months of exactly 4 weeks, starting each year at the March equinox, with months named for virtues."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Unbounded:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <!--
+      Asset version: bump the ?v= value in all four URLs below whenever CSS or JS changes,
+      so browsers fetch fresh copies instead of reusing cached ones.
+    -->
+    <link rel="stylesheet" href="styles.css?v=5" />
+    <script type="importmap">
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=5", "./js/app.js": "./js/app.js?v=5" } }
+    </script>
+    <script type="module" src="js/app.js?v=5"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="#top">The Dawn Calendar</a>
+      <fieldset class="switch phase-switch">
+        <legend class="visually-hidden">Show dates in</legend>
+        <label><input type="radio" name="phase" value="1" checked /> Phase 1 <span>alongside Gregorian</span></label>
+        <label><input type="radio" name="phase" value="2" /> Phase 2 <span>after adoption</span></label>
+      </fieldset>
+      <a class="proposal-link" href="https://github.com/levibe/dawn-calendar#readme">Read the proposal</a>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="today-code">
+        <div class="hero-date">
+          <p id="today-code" class="today-code">J7</p>
+          <div class="today-text">
+            <p class="today-long" id="today-long">Justice 8, −2</p>
+            <p class="today-greg" id="today-greg"></p>
+            <p class="today-note" id="today-note"></p>
+          </div>
+        </div>
+        <div class="horizon" id="horizon" aria-hidden="true"></div>
+        <p class="lede">
+          The Dawn Calendar is a proposal for a calendar with 13 months of exactly 4 weeks. Each year starts at the
+          March equinox, and the months are named for virtues. Its name evokes sunrise at the equinox, a new era for
+          intelligence, and the cosmic dawn, when the universe's first stars formed.
+        </p>
+      </section>
+
+      <section class="why" aria-labelledby="why-heading">
+        <h2 id="why-heading">Why change the calendar</h2>
+        <div class="problems">
+          <div>
+            <h3>Planning is needlessly irregular</h3>
+            <p>
+              Gregorian months run 28 to 31 days, weekdays shift every year, and quarters differ in length. Every
+              recurring event has to be rechecked against a new calendar each year, and month-over-month comparisons are
+              skewed by uneven day and weekend counts.
+            </p>
+          </div>
+          <div>
+            <h3>The year starts at no moment in the sky</h3>
+            <p>
+              January 1 falls about ten days after the December solstice and marks nothing astronomical; it became New
+              Year because Roman consuls took office that day. The March equinox is a true turning point, and many
+              cultures have begun their year there: Persian Nowruz, the Babylonian and biblical month of Nisan, the
+              early Roman year, and England's legal year until 1752.
+            </p>
+          </div>
+          <div>
+            <h3>The names belong to one empire</h3>
+            <p>
+              Gregorian months honour Roman gods (Janus, Mars, Juno) and rulers (Julius, Augustus), and others are
+              mislabelled numbers: September is the 9th month, not the 7th. A calendar meant for everyone should carry
+              names everyone can share.
+            </p>
+          </div>
+        </div>
+        <figure class="firsts">
+          <figcaption>The weekday each month starts on, <span id="firsts-year"></span></figcaption>
+          <div class="firsts-row">
+            <p class="firsts-label">Gregorian</p>
+            <ol id="firsts-greg"></ol>
+          </div>
+          <div class="firsts-row">
+            <p class="firsts-label">Dawn, every year</p>
+            <ol id="firsts-dawn"></ol>
+          </div>
+        </figure>
+      </section>
+
+      <section class="how" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <dl class="rules">
+          <div>
+            <dt>Every month is four weeks</dt>
+            <dd>
+              13 months of 28 days make 364 days. The 1st is always a Monday and the 28th always a Sunday, so a date
+              falls on the same weekday every year.
+            </dd>
+            <dd class="payoff">
+              Set meetings, payroll and holidays once. Every month has 20 weekdays and 8 weekend days, so months compare
+              directly.
+            </dd>
+          </div>
+          <div>
+            <dt>The year starts at the March equinox</dt>
+            <dd>
+              The equinox is when the Sun crosses the equator and day and night are nearly equal everywhere on Earth. A single rule turns it into a date: if
+              the equinox falls before noon East Africa Time (UTC+3), that date is the equinox day; otherwise it is the
+              next date.
+            </dd>
+            <dd class="payoff">
+              New Year marks a real event that the whole planet shares at the same instant: the start of spring in the
+              north and autumn in the south.
+            </dd>
+          </div>
+          <div>
+            <dt>Months are named for virtues, A to M</dt>
+            <dd>
+              Each month's initial is also its position, so a date can be written as C14 for Curiosity 14. The names
+              are provisional.
+            </dd>
+            <dd class="payoff">
+              No gods, rulers or nations: names anyone can share, with a letter that tells you where you are in the year.
+            </dd>
+          </div>
+          <div>
+            <dt>Four equal quarters, then a rest month</dt>
+            <dd>
+              Months 1 to 12 form four identical 12-week quarters. Month 13, Mindfulness, is set aside for year-end close
+              and rest.
+            </dd>
+            <dd class="payoff">
+              Quarters compare directly, and year-end wrap-up, next-year planning and time off get a month of their own instead of competing
+              with December holidays.
+            </dd>
+          </div>
+          <div>
+            <dt>Adopted in two phases</dt>
+            <dd>
+              In Phase 1 the calendar runs alongside the Gregorian calendar. New Year is the Monday nearest the equinox
+              day, and a leap week every 5 or 6 years keeps it in step. In Phase 2, once widely adopted, the year starts
+              on the equinox day itself, and Year Day and Leap Day sit outside the week.
+            </dd>
+            <dd class="payoff">
+              You can start using it today without breaking the week everyone else relies on. The bigger change waits
+              until the world is ready.
+            </dd>
+          </div>
+          <div>
+            <dt>Years count toward the Dawn Era</dt>
+            <dd>
+              Year 0 provisionally begins at the March equinox of 2028. Earlier years count back as negative
+              numbers, so this year is <span id="this-year">−2</span>.
+            </dd>
+            <dd class="payoff">
+              Year 0 marks the expected arrival of artificial general intelligence: the first light of the new era for
+              intelligence the calendar is named for.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="year" aria-labelledby="year-heading">
+        <h2 id="year-heading">The year at a glance</h2>
+        <div class="year-controls">
+          <div class="year-nav">
+            <button type="button" id="year-prev" class="icon-button" aria-label="Previous year"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg></button>
+            <p id="year-title" aria-live="polite"></p>
+            <button type="button" id="year-next" class="icon-button" aria-label="Next year"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg></button>
+            <button type="button" id="year-today" class="text-button" hidden>Go to current year</button>
+          </div>
+          <fieldset class="switch">
+            <legend class="visually-hidden">Dates to show</legend>
+            <label><input type="radio" name="show" value="dawn" /> Dawn</label>
+            <label><input type="radio" name="show" value="greg" /> Gregorian</label>
+            <label><input type="radio" name="show" value="both" checked /> Both</label>
+          </fieldset>
+        </div>
+        <p class="year-span" id="year-span"></p>
+        <div class="year-grid" id="year-grid" data-show="both"></div>
+        <ul class="legend">
+          <li><span class="swatch swatch-today"></span>Today</li>
+          <li><span class="swatch swatch-equinox"></span>March equinox day</li>
+          <li><span class="swatch swatch-extra"></span>Leap week, Year Day and Leap Day</li>
+          <li id="legend-greg">Small numbers are Gregorian dates</li>
+        </ul>
+      </section>
+
+      <section class="convert" aria-labelledby="convert-heading">
+        <h2 id="convert-heading">Convert a date</h2>
+        <div class="convert-panes">
+          <form class="pane" id="from-greg">
+            <h3>From a Gregorian date</h3>
+            <label for="greg-input">Date</label>
+            <input type="date" id="greg-input" required />
+            <output id="greg-out" for="greg-input"></output>
+          </form>
+          <form class="pane" id="from-dawn">
+            <h3>From a Dawn date</h3>
+            <div class="dawn-fields">
+              <div>
+                <label for="dawn-month">Month</label>
+                <select id="dawn-month"></select>
+              </div>
+              <div>
+                <label for="dawn-day">Day</label>
+                <input type="number" id="dawn-day" min="1" max="35" inputmode="numeric" />
+              </div>
+              <div>
+                <label for="dawn-year">Year</label>
+                <input type="number" id="dawn-year" />
+              </div>
+            </div>
+            <output id="dawn-out" for="dawn-month dawn-day dawn-year"></output>
+          </form>
+        </div>
+
+        <form class="birthday" id="birthday">
+          <h3>Your birthday</h3>
+          <p>
+            In this calendar your birthday keeps the same weekday for life. Enter your date of birth to find it.
+          </p>
+          <label for="birth-input">Date of birth</label>
+          <input type="date" id="birth-input" />
+          <output id="birth-out" for="birth-input"></output>
+        </form>
+      </section>
+
+      <section class="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Questions</h2>
+        <details>
+          <summary>Why not start every year exactly on the equinox right away?</summary>
+          <p>
+            Thirteen 4-week months make 364 days, about a day and a quarter short of a solar year. Starting exactly on
+            the equinox every year means adding days that belong to no week, and while only some people use the
+            calendar, its Mondays would drift away from everyone else's. So Phase 1 keeps the real week: New Year is the
+            Monday within 3 days of the equinox day, and a whole leap week makes up the difference every 5 or 6 years.
+          </p>
+        </details>
+        <details>
+          <summary>Does the seven-day week change?</summary>
+          <p>
+            Not in Phase 1: a Monday in this calendar is a Monday everywhere. In Phase 2, Year Day and Leap Day sit
+            outside the week, so the traditional seven-day cycle shifts. Religious objections to that stalled
+            fixed-calendar reform at the League of Nations in the 1930s and the United Nations in 1955, so Phase 2 needs
+            broad acceptance or a decision to keep the leap week.
+          </p>
+        </details>
+        <details>
+          <summary>Why East Africa Time?</summary>
+          <p>
+            East Africa ties the calendar to the planet and the species rather than to one empire or culture. The
+            equator crosses Kenya, so the reference favours neither the northern nor the southern hemisphere, and every
+            human lineage traces back to Africa, where East Africa holds some of the oldest evidence of our origins. The
+            choice is symbolic: the rule itself uses only the region's time zone, UTC+3. Iran's Solar Hijri calendar
+            uses the same noon rule with its own meridian.
+          </p>
+        </details>
+        <details>
+          <summary>What do PD and DE mean?</summary>
+          <p>
+            They are an optional way to write a Dawn year without a minus sign, like BC and AD. Years from 0 on are
+            DE, for Dawn Era: 3 is 3 DE. Earlier years are PD, for Pre-Dawn, counted back: −2 is 2 PD. Year 0
+            provisionally begins at the March equinox of 2028. The epoch and the labels are both open questions in
+            the proposal.
+          </p>
+        </details>
+        <details>
+          <summary>Why is year 0 in 2028?</summary>
+          <p>
+            Year 0 marks the expected arrival of artificial general intelligence (AGI): AI that matches people across
+            almost every kind of thinking work. It is the first light of the new era for intelligence that the
+            calendar's name refers to; superintelligence would be the full day that follows.
+          </p>
+          <p>
+            The clearest evidence for when is OpenAI's log-perplexity measure, which tracks how well its models predict
+            text. Its chief scientist published the figures in
+            <a href="https://openai.com/index/perplexity-and-intelligence/">Perplexity and Intelligence</a> (November
+            2026). Each drop has brought new abilities, from fluent conversation to step-by-step reasoning to new
+            results in mathematics. The measure fell steeply in 2026, and he expects AI to start driving advances in AI
+            training itself as soon as 2027.
+          </p>
+          <p>
+            2028 sits at the early end of current forecasts, beside Ray Kurzweil's long-held 2029 and AI labs' own
+            estimates; forecasting communities give a one-in-four chance of AGI by 2029 and even odds by 2033. Its March
+            equinox day is also a Monday, so both phases of the calendar agree on that New Year. The epoch is
+            provisional and can move with the evidence.
+          </p>
+        </details>
+        <details>
+          <summary>What happens to dates in the leap week?</summary>
+          <p>
+            Mindfulness 29 to 35 exist only in Phase 1 leap-week years, and Leap Day only in Phase 2 long years, so
+            anniversaries on those days come round every 4 to 6 years, as February 29 does today.
+          </p>
+        </details>
+        <details>
+          <summary>Do the month names work in other languages?</summary>
+          <p>
+            The A to M pattern only holds in English. Other languages can use the English names as proper names, as
+            most do with the Latin-based Gregorian names, or translate them and lose the letter pattern.
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        A draft proposal: month names and year numbering are provisional.
+        <a href="https://github.com/levibe/dawn-calendar#readme">Read the full proposal and its open questions.</a>
+      </p>
+      <p>
+        Proposal text under <a href="LICENSE-CC-BY-4.0">CC BY 4.0</a>, code under the
+        <a href="LICENSE">MIT License</a>. Equinox times follow
+        Meeus, <cite>Astronomical Algorithms</cite>.
+      </p>
+    </footer>
+  </body>
+</html>
