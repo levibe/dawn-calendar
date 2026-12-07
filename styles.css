@@ -514,10 +514,18 @@ button:disabled {
   font-size: 0.8125rem;
 }
 
+/* The Gregorian date under a Dawn date is a quiet reference: smaller and lighter than the Dawn day.
+   #626996 is the lightest that keeps APCA Lc 75 on white (76); hatched days keep --dusk (Lc 76 on
+   the hatching's darker stripe). */
 .month td .g,
 .extra-day .g {
   display: block;
-  font-size: 0.625rem;
+  font-size: 0.5625rem;
+  color: #626996;
+}
+
+.month td.is-extra .g,
+.extra-day .g {
   color: var(--dusk);
 }
 

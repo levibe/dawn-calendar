@@ -53,6 +53,7 @@ const state = {
   today: null, // TODAY as a Dawn date in the current phase, set by renderAll
   gridYear: null,
   convertDay: TODAY,
+  convertTouched: false, // once the reader uses the converter, it stops following today
 }
 
 const showError = (out, message) => {
@@ -240,6 +241,7 @@ function renderConverter({ fromDawnForm = false } = {}) {
 }
 
 function readDawnForm() {
+  state.convertTouched = true
   const monthValue = $('dawn-month').value
   const special = isSpecialDay(monthValue)
   const month = special ? monthValue : Number(monthValue)
@@ -272,6 +274,7 @@ function showDawnError(message) {
 }
 
 function readGregInput() {
+  state.convertTouched = true
   const n = readDate($('greg-input'), $('greg-out'))
   if (n === null) {
     $('dawn-out').innerHTML = ''
@@ -302,7 +305,7 @@ function renderBirthday() {
   const rows = []
   for (let y = state.today.year; rows.length < 5 && y <= LAST_YEAR; y++) {
     const n = fromDawn(y, b.special ?? b.month, b.day, phase)
-    if (n !== null && n >= Math.max(TODAY, birth)) rows.push(`<tr><td>${formatYear(y)}</td><td>${fmt('long', n)}</td></tr>`)
+    if (n !== null && n > birth && n >= TODAY) rows.push(`<tr><td>${formatYear(y)}</td><td>${fmt('long', n)}</td></tr>`)
   }
 
   out.innerHTML = `
@@ -397,15 +400,30 @@ $('birth-input').addEventListener('input', renderBirthday)
 for (const form of document.querySelectorAll('form')) form.addEventListener('submit', (e) => e.preventDefault())
 
 // A page left open past midnight, or reopened the next day, moves on to the new today.
+// Views the reader left on today follow it; anything they changed stays put.
 function refreshToday() {
   const today = localToday()
   if (today === TODAY) return
+  const followGrid = state.gridYear === state.today.startYear
   TODAY = today
+  state.today = toDawn(TODAY, state.phase)
+  if (followGrid) state.gridYear = state.today.startYear
+  $('this-year').textContent = formatYear(state.today.year)
   renderFirsts()
-  renderAll()
+  renderHero()
+  renderYear()
+  renderBirthday()
+  if (!state.convertTouched) {
+    setConvertDay(TODAY)
+    renderConverter()
+  }
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refreshToday()
+})
+// A page restored from the back/forward cache may skip visibilitychange.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) refreshToday()
 })
 setInterval(refreshToday, 60_000)
 
