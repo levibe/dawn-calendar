@@ -61,7 +61,7 @@ East Africa ties the calendar to the planet and the species rather than to one e
 
 The 13 months are named after virtues whose initials run A to M, so each month's letter is also its position and a date can be written as `C14` (Curiosity 14). The names below are provisional.
 
-| # | Name | Category | Alternates |
+| # | Name | Virtue group | Alternates |
 | --- | --- | --- | --- |
 | 1 | Aspiration | Transcendence | Awe |
 | 2 | Bravery | Courage | Boldness |
@@ -81,8 +81,8 @@ The 13 months are named after virtues whose initials run A to M, so each month's
 
 - **Initials A to M:** alphabetical order equals calendar order, and no two months share a first letter.
 - **Unique abbreviations:** the three-letter forms (Asp, Bra, Cur…) clash with no Gregorian month or weekday abbreviation.
-- **Spread across a cross-cultural framework:** categories follow the six virtue groups of the VIA Classification (Peterson & Seligman, 2004), drawn from traditions worldwide.
-- **Spaced through the year:** every category appears twice, and Humanity three times. Months 1–5 and 7–11 repeat the same category order, so each pair sits half a year apart, and Temperance closes each half: Forgiveness ends the first, Mindfulness the second. Kindness and Love are the only neighbouring months that share a category.
+- **Spread across a cross-cultural framework:** each month belongs to one of the six virtue groups of the [VIA Classification of Character Strengths and Virtues](https://www.viacharacter.org/character-strengths), published by psychologists Christopher Peterson and Martin Seligman in 2004 (VIA originally stood for Values in Action): Wisdom, Courage, Humanity, Justice, Temperance and Transcendence. Its authors found these six recurring across Confucian, Taoist, Buddhist, Hindu, Greek, Jewish, Christian and Islamic thought, so the groups spread the names over virtues many cultures share and keep any one kind from crowding out the rest. The groups guide the spread, not the wording: Aspiration, Dignity, Empathy and Mindfulness stand in for VIA's hope, fairness, social intelligence and self-regulation.
+- **Spaced through the year:** every group appears twice, and Humanity three times. Months 1–5 and 7–11 repeat the same group order, so each pair sits half a year apart, and Temperance closes each half: Forgiveness ends the first, Mindfulness the second. Kindness and Love are the only neighbouring months that share a group.
 - **Complementary pairs:** Aspiration looks forward and Gratitude looks back; Curiosity looks outward and Insight inward; Dignity and Justice cover the respect owed to each person and the fairness owed to all.
 - **No people, gods, nations or hemispheres:** nothing in the names depends on one culture or one season.
 
