@@ -42,6 +42,10 @@ const inRange = (n) => {
   const [first, last] = dayRange(state.phase)
   return n !== null && n >= first && n <= last
 }
+const rangeError = () => {
+  const [first, last] = dayRange(state.phase)
+  return `<span class="out-error">Choose a date from ${fmt('medium', first)} to ${fmt('medium', last)}.</span>`
+}
 
 const state = {
   phase: 1,
@@ -218,6 +222,8 @@ function readDawnForm() {
   const day = special ? null : Number($('dawn-day').value)
   const year = $('dawn-year').valueAsNumber
   $('dawn-day').disabled = special
+  // The day field is empty after Leap Day or Year Day was selected.
+  if (!special && !(day >= 1)) return showDawnError('Enter a day.')
   if (!Number.isInteger(year) || year + EPOCH_YEAR < FIRST_START_YEAR || year + EPOCH_YEAR > LAST_START_YEAR) {
     return showDawnError(`Choose a year from ${formatYear(FIRST_START_YEAR - EPOCH_YEAR)} to ${formatYear(LAST_START_YEAR - EPOCH_YEAR)}.`)
   }
@@ -251,8 +257,7 @@ function renderBirthday() {
     return
   }
   if (!inRange(birth)) {
-    const [first, last] = dayRange(state.phase)
-    out.innerHTML = `<span class="out-error">Choose a date from ${fmt('medium', first)} to ${fmt('medium', last)}.</span>`
+    out.innerHTML = rangeError()
     return
   }
   const { phase } = state
@@ -323,6 +328,9 @@ for (const radio of document.querySelectorAll('input[name="phase"]')) {
   radio.addEventListener('change', () => {
     state.phase = Number(radio.value)
     document.documentElement.dataset.phase = state.phase
+    // The two phases' ranges start on different days, so keep the converter's date inside the new one.
+    const [first, last] = dayRange(state.phase)
+    state.convertDay = Math.min(Math.max(state.convertDay, first), last)
     renderAll()
   })
 }
@@ -355,7 +363,10 @@ $('dawn-year').max = LAST_START_YEAR - EPOCH_YEAR
 
 $('greg-input').addEventListener('input', (e) => {
   const n = parseIso(e.target.value)
-  if (!inRange(n)) return
+  if (!inRange(n)) {
+    $('greg-out').innerHTML = rangeError()
+    return
+  }
   state.convertDay = n
   renderConverter()
 })

@@ -38,7 +38,10 @@ const REFERENCE_OFFSET_HOURS = 3 // East Africa Time, UTC+3
 // Day numbers
 
 export function dayNumber(year, month, day) {
-  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS)
+  // setUTCFullYear, unlike Date.UTC, doesn't read years 0 to 99 as 1900 to 1999.
+  const date = new Date(0)
+  date.setUTCFullYear(year, month - 1, day)
+  return Math.floor(date.getTime() / DAY_MS)
 }
 
 export function fromDayNumber(n) {
@@ -70,7 +73,7 @@ const PERIODIC_TERMS = [
   [70, 243.58, 9037.513],
   [58, 119.81, 33718.147],
   [52, 297.17, 150.678],
-  [50, 21.02, 2281.232],
+  [50, 21.02, 2281.226],
   [45, 247.54, 29929.562],
   [44, 325.15, 31555.956],
   [29, 60.93, 4443.417],
@@ -248,7 +251,7 @@ export function formatYear(year) {
   return year < 0 ? `−${-year}` : String(year)
 }
 
-/** "Justice 7, −19" */
+/** "Justice 7, −2" */
 export function longName(dawn) {
   const name =
     dawn.special === 'year-day'
