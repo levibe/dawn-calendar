@@ -1,0 +1,914 @@
+/* The year reads as one sunrise: quarters brighten from lavender to gold,
+   and the rest month is the blue-grey before dawn. */
+:root {
+  --night: #1b2140;
+  --dusk: #4b5383;
+  --sky: #eef0f7;
+  --paper: #ffffff;
+  --sun: #f0a63a;
+  --sun-deep: #b86a00;
+  --q1: #e2e1f5;
+  --q2: #f5dbe4;
+  --q3: #fae0cb;
+  --q4: #f7ebc0;
+  --rest: #cfd4e8;
+
+  --display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
+  --text: 'Literata', Georgia, 'Times New Roman', serif;
+
+  --measure: 36rem;
+  --wide-measure: 44rem;
+  /* Hatching marks days outside the regular weeks: the leap week, Year Day and Leap Day. */
+  --hatch: repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--sky) 4px 8px);
+  --page: 76rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--night);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-variant-numeric: lining-nums;
+}
+
+a,
+.text-button {
+  color: var(--night);
+  text-decoration: underline;
+  text-decoration-color: var(--sun-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--sun-deep);
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun-deep);
+  outline-offset: 2px;
+}
+
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin: 0 0 1.5rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+main > section {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: clamp(3rem, 8vw, 6rem) var(--gutter) 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Masthead                                                            */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 0.75rem var(--gutter);
+  background: color-mix(in srgb, var(--sky) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid color-mix(in srgb, var(--night) 10%, transparent);
+}
+
+.wordmark {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.switch {
+  display: flex;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--night) 8%, transparent);
+}
+
+.switch label {
+  position: relative;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.phase-switch label span {
+  color: var(--night);
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.switch label:has(input:checked) {
+  background: var(--paper);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--night) 20%, transparent);
+}
+
+.switch label:has(input:focus-visible) {
+  outline: 3px solid var(--sun-deep);
+}
+
+.proposal-link {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 40rem) {
+  .phase-switch label span {
+    display: none;
+  }
+  .proposal-link {
+    margin-left: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero: today's date on the horizon of the year                       */
+
+main > .hero {
+  padding-top: clamp(2.5rem, 7vw, 5rem);
+}
+
+.hero-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem clamp(1.5rem, 4vw, 3rem);
+}
+
+.today-code {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(7rem, 24vw, 17rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+
+.today-text {
+  padding-bottom: 0.4rem;
+}
+
+.today-text p {
+  margin: 0;
+}
+
+.today-long {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  line-height: 1.25;
+}
+
+.today-greg {
+  color: var(--dusk);
+}
+
+.today-text .today-note {
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.horizon {
+  position: relative;
+  margin: clamp(2rem, 5vw, 3rem) 0 0;
+  padding-bottom: 1.75rem;
+}
+
+.segments {
+  display: flex;
+  gap: 2px;
+  border-bottom: 3px solid var(--night);
+}
+
+.segment {
+  flex: 1 1 0;
+  padding: 0.6rem 0 0.4rem;
+  text-align: center;
+  font-family: var(--display);
+  font-size: clamp(0.7rem, 1.4vw, 0.95rem);
+  font-weight: 500;
+}
+
+/* Quarter tints, shared by the horizon segments and the year columns. */
+.q1 { background: var(--q1); }
+.q2 { background: var(--q2); }
+.q3 { background: var(--q3); }
+.q4 { background: var(--q4); }
+.rest { background: var(--rest); }
+
+.segment.extra {
+  background: repeating-linear-gradient(135deg, var(--rest) 0 4px, var(--paper) 4px 8px);
+}
+
+.segment.is-current {
+  font-weight: 700;
+  box-shadow: inset 0 -4px 0 var(--night);
+}
+
+/* The window's bottom edge is the horizon line, so the sun rises from behind it. */
+.sun-window {
+  --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  position: absolute;
+  bottom: calc(1.75rem + 3px);
+  width: calc(var(--sun-size) + 1rem);
+  height: calc(var(--sun-size) / 2 + 0.5rem);
+  translate: -50% 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sun {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--sun-size);
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  border-radius: 50%;
+  background: var(--sun);
+  border: 2px solid var(--sun-deep);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--sun) 25%, transparent);
+  animation: rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    translate: -50% 150%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun {
+    animation: none;
+  }
+}
+
+.horizon-label {
+  position: absolute;
+  bottom: 0;
+  font-size: 0.8125rem;
+  color: var(--dusk);
+}
+
+.lede {
+  max-width: var(--measure);
+  margin: 2rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------ */
+/* How it works                                                        */
+
+.rules,
+.problems {
+  margin: 0;
+  display: grid;
+  gap: 1.75rem 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+/* A rule's payoff: why it matters, set apart from what it is. */
+.rules dd.payoff {
+  margin-top: 0.75rem;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--sun);
+  font-style: italic;
+}
+
+.rules div {
+  border-top: 3px solid var(--night);
+  padding-top: 0.9rem;
+}
+
+.rules dt {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+}
+
+.rules dd {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+/* ------------------------------------------------------------------ */
+/* Year at a glance                                                    */
+
+.year-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.year-nav p {
+  margin: 0;
+  min-width: 8.5rem;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 500;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Round arrow buttons: the SVG chevron shares the border's 2px stroke and sits dead centre. */
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.icon-button svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.text-button {
+  border: 0;
+  background: none;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Year stepper on the left, date switch on the right, one row. */
+.year-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.year-span {
+  margin: 0.75rem 0 1.5rem;
+  color: var(--dusk);
+}
+
+.year-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+}
+
+@media (max-width: 70rem) {
+  .year-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+}
+
+.column {
+  padding: 0.9rem 0.75rem 0.5rem;
+  border-radius: 6px;
+}
+
+.column h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.column h3 span {
+  font-family: var(--text);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+/* Months sit on white inside their tinted quarter, so small grey text stays legible. */
+.month-card {
+  margin-bottom: 0.6rem;
+  padding: 0.5rem 0.5rem 0.35rem;
+  background: var(--paper);
+  border-radius: 4px;
+}
+
+.month {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.month caption {
+  text-align: left;
+  padding-bottom: 0.3rem;
+}
+
+.month .cap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.45rem;
+}
+
+.month .letter {
+  grid-row: span 2;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.month .name {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.month .range {
+  font-size: 0.75rem;
+  color: var(--dusk);
+  line-height: 1.2;
+}
+
+.month th {
+  font-weight: 400;
+  font-size: 0.6875rem;
+  color: var(--dusk);
+  padding-bottom: 0.15rem;
+}
+
+.month abbr {
+  text-decoration: none;
+}
+
+.month td {
+  padding: 0.3rem 0;
+  text-align: center;
+  line-height: 1.1;
+  border-top: 1px solid color-mix(in srgb, var(--night) 12%, transparent);
+}
+
+.month td .d,
+.extra-day .d {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+.month td .g,
+.extra-day .g {
+  display: block;
+  font-size: 0.625rem;
+  color: var(--dusk);
+}
+
+/* Before the today look, so a leap-week day that is today still gets the sun fill. */
+.month td.is-extra,
+.extra-day,
+.swatch-extra {
+  background: var(--hatch);
+}
+
+.month td.is-today,
+.extra-day.is-today,
+.swatch-today {
+  background: var(--sun);
+  box-shadow: inset 0 0 0 2px var(--sun-deep);
+}
+
+.month td.is-today,
+.extra-day.is-today {
+  font-weight: 600;
+}
+
+.month td.is-today {
+  border-radius: 4px;
+}
+
+.month td.is-today .g {
+  color: var(--night);
+}
+
+.month td.is-equinox {
+  position: relative;
+}
+
+.month td.is-equinox::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--sun-deep);
+}
+
+/* Dates to show: Dawn, Gregorian or both. */
+.year-grid:not([data-show='greg']) .month .gd,
+.year-grid[data-show='dawn'] .month .g,
+.year-grid[data-show='dawn'] .extra-day .g,
+.year-grid[data-show='greg'] .month .d {
+  display: none;
+}
+
+.year-grid[data-show='greg'] .month td .g {
+  font-size: 0.8125rem;
+  color: var(--night);
+  white-space: nowrap;
+}
+
+.year-grid[data-show='greg'] .month td .gm {
+  font-size: 0.625rem;
+  color: var(--dusk);
+}
+
+.outside-week {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: -0.25rem 0 1rem;
+}
+
+.extra-day {
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1.5px dashed var(--night);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.outside-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--dusk);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.legend li[hidden] {
+  display: none;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 3px;
+}
+
+.swatch-equinox {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--sun-deep);
+}
+
+.swatch-extra {
+  border: 1.5px dashed var(--night);
+}
+
+/* ------------------------------------------------------------------ */
+/* Converter and birthday                                              */
+
+.convert-panes {
+  display: grid;
+  gap: 1.5rem 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.pane,
+.birthday {
+  border-top: 3px solid var(--night);
+  padding-top: 1rem;
+}
+
+.birthday {
+  margin-top: 3rem;
+  max-width: var(--wide-measure);
+}
+
+.birthday > p {
+  margin: 0 0 1rem;
+  max-width: var(--measure);
+}
+
+label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--dusk);
+  margin-bottom: 0.25rem;
+}
+
+input,
+select {
+  height: 2.75rem;
+  font: inherit;
+  line-height: 1.2;
+  color: var(--night);
+  background-color: var(--paper);
+  border: 2px solid var(--night);
+  border-radius: 6px;
+  padding: 0 0.6rem;
+}
+
+select {
+  appearance: none;
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231b2140' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 0.7rem;
+}
+
+input:disabled {
+  opacity: 0.4;
+}
+
+.dawn-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.9fr) minmax(0, 1.6fr);
+  gap: 0.75rem;
+}
+
+.dawn-fields select,
+.dawn-fields input {
+  width: 100%;
+}
+
+output {
+  display: block;
+  margin-top: 1.25rem;
+  min-height: 6rem;
+}
+
+.out-code {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.out-long {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+
+.out-note {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--dusk);
+}
+
+.out-greg {
+  display: block;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.out-error {
+  display: block;
+  color: #9b2c2c;
+}
+
+.birth-summary {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  margin: 0 0 0.5rem;
+}
+
+.next-birthdays {
+  margin-top: 1rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.next-birthdays caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.4rem;
+}
+
+.next-birthdays th,
+.next-birthdays td {
+  text-align: left;
+  padding: 0.35rem 2rem 0.35rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--night) 15%, transparent);
+}
+
+.next-birthdays th {
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: var(--dusk);
+}
+
+/* ------------------------------------------------------------------ */
+/* Questions and footer                                                */
+
+.faq details {
+  max-width: var(--wide-measure);
+  border-top: 1px solid color-mix(in srgb, var(--night) 20%, transparent);
+}
+
+.faq details:last-of-type {
+  border-bottom: 1px solid color-mix(in srgb, var(--night) 20%, transparent);
+}
+
+.faq summary {
+  padding: 0.9rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq details p {
+  margin: 0 0 1rem;
+  max-width: var(--measure);
+}
+
+.footer {
+  max-width: var(--page);
+  margin: clamp(4rem, 10vw, 7rem) auto 0;
+  padding: 2rem var(--gutter) 3rem;
+  border-top: 3px solid var(--night);
+  font-size: 0.875rem;
+  color: var(--dusk);
+}
+
+.footer p {
+  max-width: var(--wide-measure);
+  margin: 0 0 0.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Why change                                                          */
+
+.problems h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin-bottom: 0.6rem;
+}
+
+.problems p {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+.firsts {
+  margin: 2.5rem 0 0;
+  padding: 1.25rem 1.25rem 1rem;
+  background: var(--paper);
+  border-radius: 6px;
+}
+
+.firsts figcaption {
+  font-weight: 600;
+  margin-bottom: 0.9rem;
+}
+
+.firsts-row {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.firsts-row + .firsts-row {
+  margin-top: 0.6rem;
+}
+
+.firsts-label {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--dusk);
+}
+
+.firsts ol {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.firsts li {
+  padding: 0.35rem 0;
+  text-align: center;
+  background: var(--sky);
+  line-height: 1.2;
+}
+
+.firsts li.is-monday {
+  background: var(--sun);
+}
+
+.firsts-month {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--dusk);
+}
+
+.firsts li.is-monday .firsts-month {
+  color: var(--night);
+  font-weight: 600;
+}
+
+.firsts-day {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (max-width: 48rem) {
+  .firsts-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .firsts ol {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
