@@ -1,6 +1,6 @@
 # The Dawn Calendar Proposal
 
-December 6, 2026 · [@levibe](https://github.com/levibe)
+December 6, 2026
 
 ## Summary
 
