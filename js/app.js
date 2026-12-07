@@ -27,19 +27,23 @@ import {
 
 const $ = (id) => document.getElementById(id)
 
-// Day numbers are UTC midnights, so format them in UTC in the reader's locale.
+// Day numbers are UTC midnights, so format them in UTC in the reader's locale,
+// always in the Gregorian calendar, even where the locale defaults to another one.
 const formatters = {
-  long: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', dateStyle: 'full' }),
-  medium: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', dateStyle: 'medium' }),
-  dayMonth: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', day: 'numeric', month: 'short' }),
-  monthShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', month: 'short' }),
-  weekdayShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', weekday: 'short' }),
+  long: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', dateStyle: 'full' }),
+  medium: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', dateStyle: 'medium' }),
+  dayMonth: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', day: 'numeric', month: 'short' }),
+  monthShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', month: 'short' }),
+  weekdayShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', weekday: 'short' }),
 }
 const fmt = (style, n) => formatters[style].format(new Date(n * DAY_MS))
 const isoDate = (n) => new Date(n * DAY_MS).toISOString().slice(0, 10)
 
-const now = new Date()
-const TODAY = dayNumber(now.getFullYear(), now.getMonth() + 1, now.getDate())
+const localToday = () => {
+  const now = new Date()
+  return dayNumber(now.getFullYear(), now.getMonth() + 1, now.getDate())
+}
+let TODAY = localToday()
 
 // Browsers can restore checked radios on reload, so start from whatever is checked.
 const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value
@@ -298,7 +302,7 @@ function renderBirthday() {
   const rows = []
   for (let y = state.today.year; rows.length < 5 && y <= LAST_YEAR; y++) {
     const n = fromDawn(y, b.special ?? b.month, b.day, phase)
-    if (n !== null && n >= TODAY) rows.push(`<tr><td>${formatYear(y)}</td><td>${fmt('long', n)}</td></tr>`)
+    if (n !== null && n >= Math.max(TODAY, birth)) rows.push(`<tr><td>${formatYear(y)}</td><td>${fmt('long', n)}</td></tr>`)
   }
 
   out.innerHTML = `
@@ -391,6 +395,19 @@ $('greg-input').addEventListener('input', readGregInput)
 for (const id of ['dawn-month', 'dawn-day', 'dawn-year']) $(id).addEventListener('input', readDawnForm)
 $('birth-input').addEventListener('input', renderBirthday)
 for (const form of document.querySelectorAll('form')) form.addEventListener('submit', (e) => e.preventDefault())
+
+// A page left open past midnight, or reopened the next day, moves on to the new today.
+function refreshToday() {
+  const today = localToday()
+  if (today === TODAY) return
+  TODAY = today
+  renderFirsts()
+  renderAll()
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshToday()
+})
+setInterval(refreshToday, 60_000)
 
 showDates(checked('show'))
 renderFirsts()

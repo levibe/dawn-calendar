@@ -566,6 +566,7 @@ button:disabled {
 /* Dates to show: Dawn, Gregorian or both. */
 .year-grid:not([data-show='greg']) .month .gd,
 .year-grid[data-show='dawn'] .month .g,
+.year-grid[data-show='dawn'] .extra-day .g,
 .year-grid[data-show='greg'] .month .d {
   display: none;
 }
