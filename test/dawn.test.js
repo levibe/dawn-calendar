@@ -1,0 +1,134 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  MIN_YEAR,
+  MAX_YEAR,
+  EPOCH_YEAR,
+  marchEquinox,
+  equinoxDay,
+  newYear,
+  isLongYear,
+  toDawn,
+  fromDawn,
+  dayNumber,
+  weekday,
+  code,
+  longName,
+  formatYear,
+  FIRST_START_YEAR,
+  LAST_START_YEAR,
+  dayRange,
+} from '../js/dawn.js'
+
+// March equinox times (UT, to the minute) from the US Naval Observatory,
+// https://aa.usno.navy.mil/api/seasons?year=YYYY
+const USNO = {
+  1860: '1860-03-20T09:04Z',
+  1926: '1926-03-21T09:01Z',
+  1959: '1959-03-21T08:54Z',
+  1990: '1990-03-20T21:19Z',
+  2025: '2025-03-20T09:01Z',
+  2026: '2026-03-20T14:46Z',
+  2058: '2058-03-20T09:05Z',
+}
+
+test('equinox matches USNO to within 90 seconds', () => {
+  for (const [year, iso] of Object.entries(USNO)) {
+    const diff = Math.abs(marchEquinox(Number(year)).getTime() - Date.parse(iso))
+    assert.ok(diff < 90_000, `${year} off by ${diff / 1000}s`)
+  }
+})
+
+test('noon rule in East Africa Time picks the right equinox day', () => {
+  assert.equal(equinoxDay(1959), dayNumber(1959, 3, 21)) // 11:54 EAT, before noon
+  assert.equal(equinoxDay(2025), dayNumber(2025, 3, 21)) // 12:01 EAT, after noon
+  assert.equal(equinoxDay(2026), dayNumber(2026, 3, 21)) // 17:46 EAT
+})
+
+test('6 December 2026 is Justice 7, −2, a Sunday', () => {
+  const d = toDawn(dayNumber(2026, 12, 6))
+  assert.equal(code(d), 'J7')
+  assert.equal(longName(d), 'Justice 7, −2')
+  assert.equal(d.year, -2)
+  assert.equal(d.weekday, 6)
+  assert.equal(weekday(dayNumber(2026, 12, 6)), 6)
+})
+
+test('Phase 1 New Year is a Monday within 3 days of the equinox day', () => {
+  for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
+    const ny = newYear(y)
+    assert.equal(weekday(ny), 0)
+    assert.ok(Math.abs(ny - equinoxDay(y)) <= 3, `${y}`)
+  }
+})
+
+test('about 71 leap weeks per 400 years', () => {
+  let count = 0
+  for (let y = 1800; y < 2200; y++) if (isLongYear(y)) count++
+  assert.equal(count, 71)
+})
+
+test('the leap week is Mindfulness 29 to 35, at the end of a long year', () => {
+  assert.ok(isLongYear(2024))
+  const last = toDawn(newYear(2025) - 1)
+  assert.equal(last.year, toDawn(newYear(2024)).year)
+  assert.deepEqual([last.month, last.day], [13, 35])
+  assert.deepEqual([toDawn(newYear(2025) - 7).month, toDawn(newYear(2025) - 7).day], [13, 29])
+  assert.equal(fromDawn(toDawn(newYear(2025)).year, 13, 29), null)
+})
+
+test('Phase 1 weekdays match the Gregorian week', () => {
+  for (let n = dayNumber(1900, 1, 1); n < dayNumber(2100, 1, 1); n++) {
+    assert.equal(toDawn(n).weekday, weekday(n))
+  }
+})
+
+test('every day round-trips in both phases', () => {
+  for (const phase of [1, 2]) {
+    for (let n = dayNumber(MIN_YEAR + 1, 1, 1); n < dayNumber(MAX_YEAR, 1, 1); n++) {
+      const d = toDawn(n, phase)
+      const back = d.special ? fromDawn(d.year, d.special, null, phase) : fromDawn(d.year, d.month, d.day, phase)
+      assert.equal(back, n)
+    }
+  }
+})
+
+test('Phase 2 ends with Leap Day (long years) then Year Day', () => {
+  const longYear = [...Array(20)].map((_, i) => 2030 + i).find((y) => isLongYear(y, 2))
+  const end = newYear(longYear + 1, 2)
+  assert.equal(toDawn(end - 1, 2).special, 'year-day')
+  assert.equal(toDawn(end - 2, 2).special, 'leap-day')
+  assert.equal(toDawn(end - 3, 2).month, 13)
+  assert.equal(toDawn(end - 3, 2).day, 28)
+})
+
+test('dates that do not exist return null', () => {
+  const short = [...Array(10)].map((_, i) => 2026 + i).find((y) => !isLongYear(y))
+  assert.equal(fromDawn(short - EPOCH_YEAR, 13, 29), null)
+  assert.equal(fromDawn(-19, 3, 29), null)
+  assert.equal(fromDawn(-19, 0, 1), null)
+  const shortP2 = [...Array(10)].map((_, i) => 2026 + i).find((y) => !isLongYear(y, 2))
+  assert.equal(fromDawn(shortP2 - EPOCH_YEAR, 'leap-day', null, 2), null)
+})
+
+test('years display as signed numbers with a true minus sign', () => {
+  assert.equal(formatYear(-19), '−19')
+  assert.equal(formatYear(0), '0')
+  assert.equal(formatYear(3), '3')
+  assert.equal(toDawn(dayNumber(2028, 6, 1)).year, 0)
+})
+
+test('both converters cover the same years, edge to edge', () => {
+  for (const phase of [1, 2]) {
+    const [first, last] = dayRange(phase)
+    const a = toDawn(first, phase)
+    const z = toDawn(last, phase)
+    assert.equal(a.startYear, FIRST_START_YEAR)
+    assert.equal(a.dayOfYear, 1)
+    assert.equal(z.startYear, LAST_START_YEAR)
+    assert.equal(last + 1, newYear(LAST_START_YEAR + 1, phase)) // the last day of the last year
+    assert.equal(fromDawn(a.year, 1, 1, phase), first)
+    assert.equal(toDawn(first - 1, phase).startYear, FIRST_START_YEAR - 1)
+    assert.equal(toDawn(last + 1, phase).startYear, LAST_START_YEAR + 1)
+  }
+})

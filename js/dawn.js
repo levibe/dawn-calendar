@@ -1,0 +1,260 @@
+// Calendar math for the Dawn Calendar (see README.md for the rules).
+//
+// Dates are civil "day numbers": whole days counted from 1970-01-01, so time
+// zones only matter in one place, the equinox noon rule.
+
+export const MONTHS = [
+  'Aspiration',
+  'Bravery',
+  'Curiosity',
+  'Dignity',
+  'Empathy',
+  'Forgiveness',
+  'Gratitude',
+  'Honesty',
+  'Insight',
+  'Justice',
+  'Kindness',
+  'Love',
+  'Mindfulness',
+]
+
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+// Year 0 begins at the March equinox of 2028, the expected arrival of artificial
+// general intelligence (provisional, see Open questions).
+// Earlier years are negative. Written out, they can also carry an era label:
+// −19 is 19 PD (Pre-Dawn) and 3 is 3 DE (Dawn Era).
+export const EPOCH_YEAR = 2028
+
+// Range the equinox algorithm and ΔT model below are trusted for.
+export const MIN_YEAR = 1800
+export const MAX_YEAR = 2300
+
+const DAY_MS = 86_400_000
+const REFERENCE_OFFSET_HOURS = 3 // East Africa Time, UTC+3
+
+// ---------------------------------------------------------------------------
+// Day numbers
+
+export function dayNumber(year, month, day) {
+  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS)
+}
+
+export function fromDayNumber(n) {
+  const d = new Date(n * DAY_MS)
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }
+}
+
+// 0 = Monday … 6 = Sunday. Day 0 (1970-01-01) was a Thursday.
+export function weekday(n) {
+  return (((n + 3) % 7) + 7) % 7
+}
+
+// ---------------------------------------------------------------------------
+// The March equinox
+//
+// Jean Meeus, Astronomical Algorithms (2nd ed.), chapter 27: mean equinox plus
+// 24 periodic terms, good to about a minute. ΔT (TT − UT) uses the Espenak and
+// Meeus polynomials published with NASA's eclipse canon.
+
+const PERIODIC_TERMS = [
+  [485, 324.96, 1934.136],
+  [203, 337.23, 32964.467],
+  [199, 342.08, 20.186],
+  [182, 27.85, 445267.112],
+  [156, 73.14, 45036.886],
+  [136, 171.52, 22518.443],
+  [77, 222.54, 65928.934],
+  [74, 296.72, 3034.906],
+  [70, 243.58, 9037.513],
+  [58, 119.81, 33718.147],
+  [52, 297.17, 150.678],
+  [50, 21.02, 2281.232],
+  [45, 247.54, 29929.562],
+  [44, 325.15, 31555.956],
+  [29, 60.93, 4443.417],
+  [18, 155.12, 67555.328],
+  [17, 288.79, 4562.452],
+  [16, 198.04, 62894.029],
+  [14, 199.76, 31436.921],
+  [12, 95.39, 14577.848],
+  [12, 287.11, 31931.756],
+  [12, 320.81, 34777.259],
+  [9, 227.73, 1222.114],
+  [8, 15.45, 16859.074],
+]
+
+const rad = (deg) => (deg * Math.PI) / 180
+
+function deltaT(year) {
+  const y = year + 0.2 // the March equinox falls about a fifth into the year
+  let t
+  if (y < 1860) {
+    t = y - 1800
+    return (
+      13.72 -
+      0.332447 * t +
+      0.0068612 * t ** 2 +
+      0.0041116 * t ** 3 -
+      0.00037436 * t ** 4 +
+      0.0000121272 * t ** 5 -
+      0.0000001699 * t ** 6 +
+      0.000000000875 * t ** 7
+    )
+  }
+  if (y < 1900) {
+    t = y - 1860
+    return 7.62 + 0.5737 * t - 0.251754 * t ** 2 + 0.01680668 * t ** 3 - 0.0004473624 * t ** 4 + t ** 5 / 233174
+  }
+  if (y < 1920) {
+    t = y - 1900
+    return -2.79 + 1.494119 * t - 0.0598939 * t ** 2 + 0.0061966 * t ** 3 - 0.000197 * t ** 4
+  }
+  if (y < 1941) {
+    t = y - 1920
+    return 21.2 + 0.84493 * t - 0.0761 * t ** 2 + 0.0020936 * t ** 3
+  }
+  if (y < 1961) {
+    t = y - 1950
+    return 29.07 + 0.407 * t - t ** 2 / 233 + t ** 3 / 2547
+  }
+  if (y < 1986) {
+    t = y - 1975
+    return 45.45 + 1.067 * t - t ** 2 / 260 - t ** 3 / 718
+  }
+  if (y < 2005) {
+    t = y - 2000
+    return 63.86 + 0.3345 * t - 0.060374 * t ** 2 + 0.0017275 * t ** 3 + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5
+  }
+  if (y < 2050) {
+    t = y - 2000
+    return 62.92 + 0.32217 * t + 0.005589 * t ** 2
+  }
+  const u = (y - 1820) / 100
+  if (y < 2150) return -20 + 32 * u ** 2 - 0.5628 * (2150 - y)
+  return -20 + 32 * u ** 2
+}
+
+/** The instant of the March equinox in `year`, as a Date (UTC). */
+export function marchEquinox(year) {
+  const Y = (year - 2000) / 1000
+  const jde0 = 2451623.80984 + 365242.37404 * Y + 0.05169 * Y ** 2 - 0.00411 * Y ** 3 - 0.00057 * Y ** 4
+  const T = (jde0 - 2451545.0) / 36525
+  const W = rad(35999.373 * T - 2.47)
+  const dLambda = 1 + 0.0334 * Math.cos(W) + 0.0007 * Math.cos(2 * W)
+  const S = PERIODIC_TERMS.reduce((sum, [A, B, C]) => sum + A * Math.cos(rad(B + C * T)), 0)
+  const jde = jde0 + (0.00001 * S) / dLambda
+  const jdUT = jde - deltaT(year) / 86400
+  return new Date((jdUT - 2440587.5) * DAY_MS)
+}
+
+// ---------------------------------------------------------------------------
+// The calendar
+
+/** The equinox day: the date of the equinox in UTC+3, or the next date if it falls at or after noon. */
+export function equinoxDay(year) {
+  const local = marchEquinox(year).getTime() + REFERENCE_OFFSET_HOURS * 3_600_000
+  const day = Math.floor(local / DAY_MS)
+  const hour = (local - day * DAY_MS) / 3_600_000
+  return hour < 12 ? day : day + 1
+}
+
+/** First day of the Dawn year that begins in Gregorian `year`. */
+export function newYear(year, phase = 1) {
+  const e = equinoxDay(year)
+  if (phase === 2) return e
+  const w = weekday(e)
+  return w <= 3 ? e - w : e + (7 - w) // the Monday nearest the equinox day
+}
+
+export function yearLength(year, phase = 1) {
+  return newYear(year + 1, phase) - newYear(year, phase)
+}
+
+/** Phase 1 years with a leap week (371 days); Phase 2 years with a Leap Day (366 days). */
+export function isLongYear(year, phase = 1) {
+  return yearLength(year, phase) > (phase === 2 ? 365 : 364)
+}
+
+export const dawnYear = (gregorianStartYear) => gregorianStartYear - EPOCH_YEAR
+
+// The Dawn years the converters cover: those whose New Year and next New Year
+// both fall inside the trusted equinox range, so years beginning in 1800–2299.
+export const FIRST_START_YEAR = MIN_YEAR
+export const LAST_START_YEAR = MAX_YEAR - 1
+
+/** First and last day numbers of the covered years. Phase 2 years start on a different day. */
+export function dayRange(phase = 1) {
+  return [newYear(FIRST_START_YEAR, phase), newYear(LAST_START_YEAR + 1, phase) - 1]
+}
+
+/**
+ * Convert a day number to a Dawn date.
+ *
+ * `month` and `day` are null on Phase 2's Year Day and Leap Day, which belong
+ * to no month and no week; `special` names them instead.
+ */
+export function toDawn(n, phase = 1) {
+  const { year: gy } = fromDayNumber(n)
+  const startYear = n >= newYear(gy, phase) ? gy : gy - 1
+  const index = n - newYear(startYear, phase)
+  const length = yearLength(startYear, phase)
+  const base = { startYear, year: dawnYear(startYear), dayOfYear: index + 1, phase }
+
+  if (phase === 2 && index >= 364) {
+    const special = length === 366 && index === 364 ? 'leap-day' : 'year-day'
+    return { ...base, month: null, day: null, special, weekday: null, quarter: null }
+  }
+
+  const month = Math.min(13, Math.floor(index / 28) + 1)
+  const day = index - (month - 1) * 28 + 1
+  const quarter = month === 13 ? null : Math.ceil(month / 3)
+  return { ...base, month, day, special: null, weekday: (day - 1) % 7, quarter }
+}
+
+/**
+ * Convert a Dawn date to a day number, or null if that date does not exist
+ * that year (Mindfulness 29–35 outside leap-week years, Leap Day outside long years).
+ * For Phase 2's extra days pass month 'leap-day' or 'year-day' and no day.
+ */
+export function fromDawn(year, month, day, phase = 1) {
+  const startYear = year + EPOCH_YEAR
+  const start = newYear(startYear, phase)
+  const length = yearLength(startYear, phase)
+  if (phase === 2 && (month === 'leap-day' || month === 'year-day')) {
+    if (month === 'leap-day') return length === 366 ? start + 364 : null
+    return start + length - 1
+  }
+  if (!Number.isInteger(month) || month < 1 || month > 13 || !Number.isInteger(day) || day < 1) return null
+  const index = (month - 1) * 28 + day - 1
+  const lastMonthDay = month === 13 && phase === 1 ? length - 12 * 28 : 28
+  if (day > lastMonthDay) return null
+  return start + index
+}
+
+/** Short code: "C14" for Curiosity 14, "YD"/"LD" for Year Day and Leap Day. */
+export function code(dawn) {
+  if (dawn.special === 'year-day') return 'YD'
+  if (dawn.special === 'leap-day') return 'LD'
+  return MONTHS[dawn.month - 1][0] + dawn.day
+}
+
+/**
+ * Years display as signed numbers with a true minus sign: "−19", "0", "3".
+ * (Spoken or written out, −19 is also 19 PD and 3 is 3 DE; see the FAQ.)
+ */
+export function formatYear(year) {
+  return year < 0 ? `−${-year}` : String(year)
+}
+
+/** "Justice 7, −19" */
+export function longName(dawn) {
+  const name =
+    dawn.special === 'year-day'
+      ? 'Year Day'
+      : dawn.special === 'leap-day'
+        ? 'Leap Day'
+        : `${MONTHS[dawn.month - 1]} ${dawn.day}`
+  return `${name}, ${formatYear(dawn.year)}`
+}
