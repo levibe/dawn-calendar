@@ -144,13 +144,13 @@ Phase 1 keeps the calendar in step with the world's seven-day week while it runs
 ### Phase 2: Year Day and Leap Day
 
 - New Year is the equinox day itself.
-- **Year Day** follows Mindfulness 28 every year. It belongs to no month and no week.
+- **Year Day** is the last day of every year: it follows Mindfulness 28, or Leap Day in a long year. It belongs to no month and no week.
 - **Leap Day** comes before Year Day in years when the next equinox day is 366 days away. It also sits outside the week.
 - Because leap days follow the observed equinox, they arrive usually every 4 years and occasionally every 5, about 8 every 33 years, as in Iran's Solar Hijri calendar.
 
 ### Transition
 
-Switch in a year whose equinox day is a Monday, which comes every 5 to 11 years (2028, 2039, 2045, 2050…). Phase 1's New Year is then the equinox day itself, so both phases agree: no transition days, no shortened month, and the week stays in step with the rest of the world until the first Year Day. From then on, each Year Day and Leap Day moves the calendar's weekdays against the world's.
+Switch in a year whose equinox day is a Monday, which comes every 5 to 11 years (2028, 2039, 2045, 2050…). Phase 1's New Year is then the equinox day itself, so both phases agree: no transition days, no shortened month, and the week stays in step with the rest of the world until the first day outside the week. From then on, each Year Day and Leap Day moves the calendar's weekdays against the world's.
 
 ## Prior art
 
@@ -224,7 +224,7 @@ Year Day and Leap Day (Phase 2) or a leap week (Phase 1) fill the days between M
 python3 -m http.server
 ```
 
-Then open http://localhost:8000. Run the calendar tests with `node --test` (Node 22 or later).
+Then open http://localhost:8000. Run the calendar tests with `node --test` (Node 22.7 or later).
 
 ## License
 
