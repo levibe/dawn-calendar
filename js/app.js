@@ -1,9 +1,12 @@
 import {
   MONTHS,
   WEEKDAYS,
-  EPOCH_YEAR,
+  DAY_MS,
   FIRST_START_YEAR,
   LAST_START_YEAR,
+  FIRST_YEAR,
+  LAST_YEAR,
+  dawnYear,
   dayRange,
   dayNumber,
   fromDayNumber,
@@ -11,14 +14,17 @@ import {
   equinoxDay,
   newYear,
   yearLength,
+  isLongYear,
+  monthLength,
   toDawn,
   fromDawn,
   code,
+  dayName,
   longName,
+  isLeapWeek,
   formatYear,
 } from './dawn.js'
 
-const DAY_MS = 86_400_000
 const $ = (id) => document.getElementById(id)
 
 // Day numbers are UTC midnights, so format them in UTC in the reader's locale.
@@ -27,43 +33,64 @@ const formatters = {
   medium: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', dateStyle: 'medium' }),
   dayMonth: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', day: 'numeric', month: 'short' }),
   monthShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', month: 'short' }),
+  weekdayShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', weekday: 'short' }),
 }
 const fmt = (style, n) => formatters[style].format(new Date(n * DAY_MS))
+const isoDate = (n) => new Date(n * DAY_MS).toISOString().slice(0, 10)
 
 const now = new Date()
 const TODAY = dayNumber(now.getFullYear(), now.getMonth() + 1, now.getDate())
 
-const isoDate = (n) => new Date(n * DAY_MS).toISOString().slice(0, 10)
-const parseIso = (value) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  return m ? dayNumber(+m[1], +m[2], +m[3]) : null
-}
-const inRange = (n) => {
-  const [first, last] = dayRange(state.phase)
-  return n !== null && n >= first && n <= last
-}
-const rangeError = () => {
-  const [first, last] = dayRange(state.phase)
-  return `<span class="out-error">Choose a date from ${fmt('medium', first)} to ${fmt('medium', last)}.</span>`
-}
+// Browsers can restore checked radios on reload, so start from whatever is checked.
+const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value
 
 const state = {
-  phase: 1,
-  gridYear: toDawn(TODAY).startYear,
+  phase: Number(checked('phase')),
+  today: null, // TODAY as a Dawn date in the current phase, set by renderAll
+  gridYear: null,
   convertDay: TODAY,
 }
+
+const showError = (out, message) => {
+  out.innerHTML = `<span class="out-error">${message}</span>`
+}
+
+/**
+ * A date input's value as a day number. Returns null when it is empty (clearing
+ * `out`) or outside the input's min and max (explaining the range in `out`).
+ */
+function readDate(input, out) {
+  if (Number.isNaN(input.valueAsNumber)) {
+    out.innerHTML = ''
+    return null
+  }
+  if (!input.validity.valid) {
+    const [first, last] = dayRange(state.phase)
+    showError(out, `Choose a date from ${fmt('medium', first)} to ${fmt('medium', last)}.`)
+    return null
+  }
+  return Math.floor(input.valueAsNumber / DAY_MS)
+}
+
+/** Every change to the converter's date goes through here, so it stays inside the covered range. */
+function setConvertDay(n) {
+  const [first, last] = dayRange(state.phase)
+  state.convertDay = Math.min(Math.max(n, first), last)
+}
+
+const quarterOf = (month) => (month === 13 ? 'rest' : `q${Math.ceil(month / 3)}`)
 
 // ---------------------------------------------------------------------------
 // Hero
 
 function renderHero() {
-  const d = toDawn(TODAY, state.phase)
+  const d = state.today
   $('today-code').textContent = code(d)
   $('today-long').textContent = longName(d)
   $('today-greg').textContent = fmt('long', TODAY)
   $('today-note').textContent = d.special
     ? 'Today sits outside the week: it belongs to no month and no weekday.'
-    : d.month === 13 && d.day > 28
+    : isLeapWeek(d)
       ? 'This is the leap week, which comes every 5 or 6 years.'
       : `The ${ordinal(d.day)} of every month is always a ${WEEKDAYS[d.weekday]}.`
 
@@ -71,16 +98,15 @@ function renderHero() {
   const length = yearLength(d.startYear, state.phase)
   const position = (d.dayOfYear - 0.5) / length
   const segments = MONTHS.map((name, i) => {
-    const quarter = i === 12 ? 'rest' : `q${Math.floor(i / 3) + 1}`
     const current = d.month === i + 1 ? ' is-current' : ''
-    return `<span class="segment ${quarter}${current}" title="${name}">${name[0]}</span>`
+    return `<span class="segment ${quarterOf(i + 1)}${current}" title="${name}">${name[0]}</span>`
   }).join('')
   const extra = length - 364
   const extraSegment = extra > 0 ? `<span class="segment extra" style="flex-grow:${extra / 28}"></span>` : ''
   $('horizon').innerHTML = `
     <div class="segments">${segments}${extraSegment}</div>
     <span class="sun-window" style="left:${(position * 100).toFixed(2)}%"><span class="sun"></span></span>
-    <span class="horizon-label start">New Year at the March equinox</span>`
+    <span class="horizon-label">New Year at the March equinox</span>`
 }
 
 function ordinal(n) {
@@ -92,70 +118,62 @@ function ordinal(n) {
 // ---------------------------------------------------------------------------
 // Year at a glance
 
-const WEEKDAY_ABBR = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
-
 function renderYear() {
   const Y = state.gridYear
   const { phase } = state
   const start = newYear(Y, phase)
   const length = yearLength(Y, phase)
+  const long = isLongYear(Y, phase)
+  const year = dawnYear(Y)
   // This year's equinox day can fall just before New Year, and next year's
   // at the end of Mindfulness, so mark both.
   const equinoxes = [equinoxDay(Y), equinoxDay(Y + 1)]
-  const year = Y - EPOCH_YEAR
 
   $('year-title').textContent = `Year ${formatYear(year)}`
-  const extras = []
-  if (phase === 1 && length > 364) extras.push('a leap week')
-  if (phase === 2) extras.push(length === 366 ? 'Year Day and Leap Day' : 'Year Day')
+  const extras = phase === 1 ? (long ? 'a leap week' : '') : long ? 'Year Day and Leap Day' : 'Year Day'
   $('year-span').textContent =
     `${fmt('medium', start)} to ${fmt('medium', start + length - 1)}: ${length} days` +
-    (extras.length ? `, including ${extras.join(' and ')}.` : '.')
+    (extras ? `, including ${extras}.` : '.')
 
   $('year-prev').disabled = Y <= FIRST_START_YEAR
   $('year-next').disabled = Y >= LAST_START_YEAR
   // Only offered once the reader has moved away from the current year.
-  $('year-today').hidden = Y === toDawn(TODAY, phase).startYear
+  $('year-today').hidden = Y === state.today.startYear
 
-  const cell = (n, dawnDay, extraClass = '') => {
+  const cell = (n, month, dawnDay, leapWeek) => {
     const { day } = fromDayNumber(n)
+    const isToday = n === TODAY
+    const isEquinox = equinoxes.includes(n)
     // On the 1st, "Apr" stands in for the number; the Gregorian-only view shows "Apr 1".
     const greg = day === 1 ? `<span class="gm">${fmt('monthShort', n)}</span><span class="gd"> 1</span>` : day
-    const classes = [extraClass]
-    if (n === TODAY) classes.push('is-today')
-    if (equinoxes.includes(n)) classes.push('is-equinox')
-    const label = `${dawnDay}, ${fmt('long', n)}${n === TODAY ? ', today' : ''}${equinoxes.includes(n) ? ', March equinox day' : ''}`
-    return `<td class="${classes.join(' ').trim()}" aria-label="${label}"><span class="d">${dawnDay}</span><span class="g">${greg}</span></td>`
+    const classes = [leapWeek && 'is-extra', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
+    const label = `${MONTHS[month - 1]} ${dawnDay}, ${fmt('long', n)}${isToday ? ', today' : ''}${isEquinox ? ', March equinox day' : ''}`
+    return `<td class="${classes.join(' ')}" aria-label="${label}"><span class="d">${dawnDay}</span><span class="g">${greg}</span></td>`
   }
 
   const monthTable = (m) => {
     const first = start + (m - 1) * 28
-    const days = m === 13 && phase === 1 ? length - 12 * 28 : 28
+    const days = monthLength(Y, m, phase)
     let rows = ''
     for (let w = 0; w * 7 < days; w++) {
-      const leap = w >= 4
-      rows += `<tr${leap ? ' class="leap-week"' : ''}>`
-      for (let i = 0; i < 7; i++) {
-        const idx = w * 7 + i
-        rows += cell(first + idx, idx + 1, leap ? 'is-extra' : '')
-      }
+      rows += '<tr>'
+      for (let i = 0; i < 7; i++) rows += cell(first + w * 7 + i, m, w * 7 + i + 1, w >= 4)
       rows += '</tr>'
     }
     const range = `${fmt('dayMonth', first)} to ${fmt('dayMonth', first + days - 1)}`
     return `
       <div class="month-card"><table class="month">
         <caption><div class="cap"><span class="letter">${MONTHS[m - 1][0]}</span><span class="name">${MONTHS[m - 1]}</span><span class="range">${range}</span></div></caption>
-        <thead><tr>${WEEKDAY_ABBR.map((a, i) => `<th scope="col"><abbr title="${WEEKDAYS[i]}">${a}</abbr></th>`).join('')}</tr></thead>
+        <thead><tr>${WEEKDAYS.map((name) => `<th scope="col"><abbr title="${name}">${name.slice(0, 2)}</abbr></th>`).join('')}</tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`
   }
 
   const outsideWeek = () => {
     if (phase !== 2) return ''
-    const days = []
-    if (length === 366) days.push(['Leap Day', start + 364])
-    days.push(['Year Day', start + length - 1])
+    const days = [['Leap Day', fromDawn(year, 'leap-day', null, 2)], ['Year Day', fromDawn(year, 'year-day', null, 2)]]
     return `<div class="outside-week">${days
+      .filter(([, n]) => n !== null)
       .map(
         ([name, n]) =>
           `<p class="extra-day${n === TODAY ? ' is-today' : ''}"><span class="d">${name}</span><span class="g">${fmt('dayMonth', n)}</span></p>`,
@@ -170,10 +188,9 @@ function renderYear() {
       ${extra}
     </div>`
 
-  const restWeeks = phase === 1 ? (length - 12 * 28) / 7 : 4
   $('year-grid').innerHTML =
     [1, 2, 3, 4].map((q) => column(`Q${q}`, '12 weeks', `q${q}`, [q * 3 - 2, q * 3 - 1, q * 3])).join('') +
-    column('Rest', `${restWeeks} weeks`, 'rest', [13], outsideWeek())
+    column('Rest', `${monthLength(Y, 13, phase) / 7} weeks`, 'rest', [13], outsideWeek())
 }
 
 // ---------------------------------------------------------------------------
@@ -185,11 +202,14 @@ function describe(dawn) {
   if (dawn.special) note = 'Outside the week: no month and no weekday.'
   else if (state.phase === 1) note = `${WEEKDAYS[dawn.weekday]}, as in the Gregorian calendar.`
   else note = `${WEEKDAYS[dawn.weekday]} in the Dawn week. In Phase 2 the week can differ from today's.`
-  if (dawn.month === 13 && dawn.day > 28) note += ' This day is in the leap week.'
+  if (isLeapWeek(dawn)) note += ' This day is in the leap week.'
   parts.push(`<span class="out-note">${note}</span>`)
   return parts.join('')
 }
 
+const isSpecialDay = (monthValue) => monthValue === 'leap-day' || monthValue === 'year-day'
+
+/** Month options change with the phase: Phase 2 adds Leap Day and Year Day. */
 function fillMonthSelect() {
   const select = $('dawn-month')
   const value = select.value
@@ -206,26 +226,25 @@ function renderConverter({ fromDawnForm = false } = {}) {
   $('greg-out').innerHTML = describe(dawn)
 
   if (!fromDawnForm) {
-    fillMonthSelect()
     $('dawn-month').value = dawn.special ?? String(dawn.month)
-    $('dawn-day').value = dawn.day ?? ''
+    // Year Day and Leap Day have no day number; the field keeps its last value, disabled.
+    if (!dawn.special) $('dawn-day').value = dawn.day
     $('dawn-year').value = dawn.year
   }
-  $('dawn-day').disabled = Boolean(dawn.special) && state.phase === 2
+  $('dawn-day').disabled = isSpecialDay($('dawn-month').value)
   $('dawn-out').innerHTML = `<strong class="out-greg">${fmt('long', n)}</strong>`
 }
 
 function readDawnForm() {
   const monthValue = $('dawn-month').value
-  const special = monthValue === 'leap-day' || monthValue === 'year-day'
+  const special = isSpecialDay(monthValue)
   const month = special ? monthValue : Number(monthValue)
-  const day = special ? null : Number($('dawn-day').value)
+  const day = special ? null : $('dawn-day').valueAsNumber
   const year = $('dawn-year').valueAsNumber
   $('dawn-day').disabled = special
-  // The day field is empty after Leap Day or Year Day was selected.
-  if (!special && !(day >= 1)) return showDawnError('Enter a day.')
-  if (!Number.isInteger(year) || year + EPOCH_YEAR < FIRST_START_YEAR || year + EPOCH_YEAR > LAST_START_YEAR) {
-    return showDawnError(`Choose a year from ${formatYear(FIRST_START_YEAR - EPOCH_YEAR)} to ${formatYear(LAST_START_YEAR - EPOCH_YEAR)}.`)
+  if (!special && !(Number.isInteger(day) && day >= 1)) return showDawnError('Enter a day.')
+  if (!Number.isInteger(year) || year < FIRST_YEAR || year > LAST_YEAR) {
+    return showDawnError(`Choose a year from ${formatYear(FIRST_YEAR)} to ${formatYear(LAST_YEAR)}.`)
   }
   const n = fromDawn(year, month, day, state.phase)
   if (n === null) {
@@ -238,43 +257,48 @@ function readDawnForm() {
     }
     return showDawnError(month === 13 ? 'Mindfulness has 28 days, or 35 in a leap-week year.' : 'Months have 28 days.')
   }
-  state.convertDay = n
+  setConvertDay(n)
   renderConverter({ fromDawnForm: true })
 }
 
+/** An error on one side of the converter clears the other side, so the two never disagree. */
 function showDawnError(message) {
-  $('dawn-out').innerHTML = `<span class="out-error">${message}</span>`
+  showError($('dawn-out'), message)
+  $('greg-out').innerHTML = ''
+}
+
+function readGregInput() {
+  const n = readDate($('greg-input'), $('greg-out'))
+  if (n === null) {
+    $('dawn-out').innerHTML = ''
+    return
+  }
+  setConvertDay(n)
+  renderConverter()
 }
 
 // ---------------------------------------------------------------------------
 // Birthday
 
 function renderBirthday() {
-  const birth = parseIso($('birth-input').value)
   const out = $('birth-out')
-  if (birth === null) {
-    out.innerHTML = ''
-    return
-  }
-  if (!inRange(birth)) {
-    out.innerHTML = rangeError()
-    return
-  }
+  const birth = readDate($('birth-input'), out)
+  if (birth === null) return
   const { phase } = state
   const b = toDawn(birth, phase)
-  const name = b.special === 'year-day' ? 'Year Day' : b.special === 'leap-day' ? 'Leap Day' : `${MONTHS[b.month - 1]} ${b.day}`
+  const name = dayName(b)
 
   let summary
   if (b.special) summary = `Your Dawn birthday is ${name}, which sits outside the week, so it has no weekday.`
   else summary = `Your Dawn birthday is ${code(b)}, ${name}. It is always a ${WEEKDAYS[b.weekday]}.`
-  if (b.special === 'leap-day' || (b.month === 13 && b.day > 28)) {
+  if (b.special === 'leap-day' || isLeapWeek(b)) {
     summary += ' That day exists only in long years, so it comes round every 4 to 6 years.'
   }
 
   // The next five birthdays, starting with this year's if it hasn't passed.
   const rows = []
-  for (let y = toDawn(TODAY, phase).year; rows.length < 5 && y + EPOCH_YEAR <= LAST_START_YEAR; y++) {
-    const n = b.special ? fromDawn(y, b.special, null, phase) : fromDawn(y, b.month, b.day, phase)
+  for (let y = state.today.year; rows.length < 5 && y <= LAST_YEAR; y++) {
+    const n = fromDawn(y, b.special ?? b.month, b.day, phase)
     if (n !== null && n >= TODAY) rows.push(`<tr><td>${formatYear(y)}</td><td>${fmt('long', n)}</td></tr>`)
   }
 
@@ -294,12 +318,14 @@ function renderBirthday() {
 // "Why change": the weekday each month starts on, Gregorian vs Dawn.
 function renderFirsts() {
   const { year } = fromDayNumber(TODAY)
-  const short = new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', weekday: 'short' })
   const item = (label, n) =>
-    `<li${weekday(n) === 0 ? ' class="is-monday"' : ''}><span class="firsts-month">${label}</span><span class="firsts-day">${short.format(new Date(n * DAY_MS))}</span></li>`
+    `<li${weekday(n) === 0 ? ' class="is-monday"' : ''}><span class="firsts-month">${label}</span><span class="firsts-day">${fmt('weekdayShort', n)}</span></li>`
   $('firsts-year').textContent = year
   $('firsts-greg').innerHTML = [...Array(12)]
-    .map((_, m) => item(fmt('monthShort', dayNumber(year, m + 1, 1)), dayNumber(year, m + 1, 1)))
+    .map((_, m) => {
+      const n = dayNumber(year, m + 1, 1)
+      return item(fmt('monthShort', n), n)
+    })
     .join('')
   // Every Dawn month starts on a Monday; any Monday labels it.
   const monday = TODAY - weekday(TODAY)
@@ -316,8 +342,12 @@ function setDateLimits() {
 }
 
 function renderAll() {
+  state.today = toDawn(TODAY, state.phase)
+  state.gridYear ??= state.today.startYear
   setDateLimits()
-  $('this-year').textContent = formatYear(toDawn(TODAY, state.phase).year)
+  setConvertDay(state.convertDay) // the two phases' ranges start on different days
+  fillMonthSelect()
+  $('this-year').textContent = formatYear(state.today.year)
   renderHero()
   renderYear()
   renderConverter()
@@ -327,10 +357,6 @@ function renderAll() {
 for (const radio of document.querySelectorAll('input[name="phase"]')) {
   radio.addEventListener('change', () => {
     state.phase = Number(radio.value)
-    document.documentElement.dataset.phase = state.phase
-    // The two phases' ranges start on different days, so keep the converter's date inside the new one.
-    const [first, last] = dayRange(state.phase)
-    state.convertDay = Math.min(Math.max(state.convertDay, first), last)
     renderAll()
   })
 }
@@ -344,35 +370,29 @@ $('year-next').addEventListener('click', () => {
   renderYear()
 })
 $('year-today').addEventListener('click', () => {
-  state.gridYear = toDawn(TODAY, state.phase).startYear
+  state.gridYear = state.today.startYear
   renderYear()
   // The button just hid itself; keep keyboard focus in the year controls.
   $('year-next').focus()
 })
 
 // Which dates the year grid shows: Dawn, Gregorian or both. Pure CSS switch.
+function showDates(value) {
+  $('year-grid').dataset.show = value
+  $('legend-greg').hidden = value !== 'both'
+}
 for (const radio of document.querySelectorAll('input[name="show"]')) {
-  radio.addEventListener('change', () => {
-    $('year-grid').dataset.show = radio.value
-    $('legend-greg').hidden = radio.value !== 'both'
-  })
+  radio.addEventListener('change', () => showDates(radio.value))
 }
 
-$('dawn-year').min = FIRST_START_YEAR - EPOCH_YEAR
-$('dawn-year').max = LAST_START_YEAR - EPOCH_YEAR
+$('dawn-year').min = FIRST_YEAR
+$('dawn-year').max = LAST_YEAR
 
-$('greg-input').addEventListener('input', (e) => {
-  const n = parseIso(e.target.value)
-  if (!inRange(n)) {
-    $('greg-out').innerHTML = rangeError()
-    return
-  }
-  state.convertDay = n
-  renderConverter()
-})
+$('greg-input').addEventListener('input', readGregInput)
 for (const id of ['dawn-month', 'dawn-day', 'dawn-year']) $(id).addEventListener('input', readDawnForm)
 $('birth-input').addEventListener('input', renderBirthday)
 for (const form of document.querySelectorAll('form')) form.addEventListener('submit', (e) => e.preventDefault())
 
+showDates(checked('show'))
 renderFirsts()
 renderAll()
