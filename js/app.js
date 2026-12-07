@@ -10,7 +10,6 @@ import {
   dayRange,
   dayNumber,
   fromDayNumber,
-  weekday,
   equinoxDay,
   newYear,
   yearLength,
