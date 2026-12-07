@@ -19,20 +19,20 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=10" />
+    <link rel="stylesheet" href="styles.css?v=11" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=10" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=11" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=10" />
-    <script type="module" src="js/app.js?v=10"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=11" />
+    <script type="module" src="js/app.js?v=11"></script>
   </head>
   <body>
     <header class="masthead">
       <a class="wordmark" href="#top">The Dawn Calendar</a>
       <fieldset class="switch phase-switch">
         <legend class="visually-hidden">Show dates in</legend>
-        <label><input type="radio" name="phase" value="1" checked /> Phase 1 <span>alongside Gregorian</span></label>
-        <label><input type="radio" name="phase" value="2" /> Phase 2 <span>after adoption</span></label>
+        <label><input type="radio" name="phase" value="1" checked /> Phase 1 <span>Transitional</span></label>
+        <label><input type="radio" name="phase" value="2" /> Phase 2 <span>Standard</span></label>
       </fieldset>
       <a class="proposal-link" href="https://github.com/levibe/dawn-calendar#readme">Read the proposal</a>
     </header>
@@ -84,17 +84,6 @@
             </p>
           </div>
         </div>
-        <figure class="firsts">
-          <figcaption>The weekday each month starts on, <span id="firsts-year"></span></figcaption>
-          <div class="firsts-row">
-            <p class="firsts-label">Gregorian</p>
-            <ol id="firsts-greg"></ol>
-          </div>
-          <div class="firsts-row">
-            <p class="firsts-label">Dawn, every year</p>
-            <ol id="firsts-dawn"></ol>
-          </div>
-        </figure>
       </section>
 
       <section class="how" aria-labelledby="how-heading">
@@ -147,9 +136,10 @@
           <div>
             <dt>Adopted in two phases</dt>
             <dd>
-              In Phase 1 the calendar runs alongside the Gregorian calendar. New Year is the Monday nearest the equinox
-              day, and a leap week every 5 or 6 years keeps it in step. In Phase 2, once widely adopted, the year starts
-              on the equinox day itself, and Year Day and Leap Day sit outside the week.
+              In Phase 1, the transitional phase, the calendar runs alongside the Gregorian calendar. New Year is the
+              Monday nearest the equinox day, and a leap week every 5 or 6 years keeps it in step. In Phase 2, the
+              standard phase, once widely adopted, the year starts on the equinox day itself, and Year Day and Leap Day
+              sit outside the week.
             </dd>
             <dd class="payoff">
               You can start using it today without breaking the week everyone else relies on. The bigger change waits
@@ -241,7 +231,7 @@
         <details>
           <summary>Why not start every year exactly on the equinox right away?</summary>
           <p>
-            Thirteen 4-week months make 364 days, about a day and a quarter short of a solar year. Starting exactly on
+            Thirteen 4-week months make 364 days, about 1¼ days short of a solar year. Starting exactly on
             the equinox every year means adding days that belong to no week, and while only some people use the
             calendar, its Mondays would drift away from everyone else's. So Phase 1 keeps the real week: New Year is the
             Monday within 3 days of the equinox day, and a whole leap week makes up the difference every 5 or 6 years.
@@ -311,6 +301,7 @@
       <p>
         A draft proposal: month names and year numbering are provisional.
         <a href="https://github.com/levibe/dawn-calendar#readme">Read the full proposal and its open questions.</a>
+        Questions or ideas? <a href="mailto:hello@levi.is">hello@levi.is</a>
       </p>
       <p>
         Proposal text under <a href="LICENSE-CC-BY-4.0">CC BY 4.0</a>, code under the

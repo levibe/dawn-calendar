@@ -10,8 +10,8 @@ The Gregorian calendar makes planning irregular, starts the year at no cosmic ma
 - **Cadence:** four identical 12-week quarters, then a 4-week rest and close month.
 - **Year start:** the March equinox, judged by whether it falls before noon East Africa Time (UTC+3).
 - **Months:** 13 virtue names whose initials run A to M, so a month's letter is its position.
-- **Phase 1 (alongside Gregorian):** a leap week every 5–6 years keeps weekdays in sync with the rest of the world.
-- **Phase 2 (after adoption):** Year Day and Leap Day sit outside the week, so the year can start on the equinox day.
+- **Phase 1, Transitional:** a leap week every 5–6 years keeps weekdays in sync with the rest of the world.
+- **Phase 2, Standard:** Year Day and Leap Day sit outside the week, so the year can start on the equinox day.
 
 ## Motivation
 
@@ -123,9 +123,9 @@ Business continues during the rest month, so its revenue and costs still need a 
 
 ## Adoption phases
 
-Phase 1 keeps the calendar in step with the world's seven-day week while it runs alongside the Gregorian calendar; Phase 2 drops that constraint once the calendar is the civil standard, and starts each year on the equinox day.
+Phase 1, the transitional phase, keeps the calendar in step with the world's seven-day week while it runs alongside the Gregorian calendar; Phase 2, the standard phase, drops that constraint once the calendar is the civil standard, and starts each year on the equinox day.
 
-|  | Phase 1: alongside Gregorian | Phase 2: after adoption |
+|  | Phase 1: Transitional | Phase 2: Standard |
 | --- | --- | --- |
 | New Year | Monday nearest the equinox day | The equinox day |
 | Common year | 364 days | 365 days (364 + Year Day) |
@@ -148,9 +148,9 @@ Phase 1 keeps the calendar in step with the world's seven-day week while it runs
 - **Leap Day** comes before Year Day in years when the next equinox day is 366 days away. It also sits outside the week.
 - Because leap days follow the observed equinox, they arrive usually every 4 years and occasionally every 5, about 8 every 33 years, as in Iran's Solar Hijri calendar.
 
-### Transition
+### Switching to Phase 2
 
-Switch in a year whose equinox day is a Monday, which comes every 5 to 11 years (2028, 2039, 2045, 2050…). Phase 1's New Year is then the equinox day itself, so both phases agree: no transition days, no shortened month, and the week stays in step with the rest of the world until the first day outside the week. From then on, each Year Day and Leap Day moves the calendar's weekdays against the world's.
+Switch in a year whose equinox day is a Monday, which comes every 5 to 11 years (2028, 2039, 2045, 2050…). Phase 1's New Year is then the equinox day itself, so both phases agree: no in-between days, no shortened month, and the week stays in step with the rest of the world until the first day outside the week. From then on, each Year Day and Leap Day moves the calendar's weekdays against the world's.
 
 ## Prior art
 
@@ -192,7 +192,7 @@ The largest risk is Phase 2: days outside the week, like Year Day and Leap Day, 
 - [ ] **Equinox authority.** Name who publishes the official equinox times, such as a national observatory or an international body, and fix each year's New Year well in advance.
 - [ ] **Final month names.** Settle the provisional list and alternates, weighing shorter names (Awe for Aspiration), or adopt the cosmic-story set instead.
 - [ ] **Rest-month accounting.** Report month 13 as a fifth period, or fold it into a 16-week Q4.
-- [ ] **Phase 2 trigger.** Define the level of adoption that starts the transition, and whether Phase 2 proceeds if objections to the broken week persist.
+- [ ] **Phase 2 trigger.** Define the level of adoption that starts the switch, and whether Phase 2 proceeds if objections to the broken week persist.
 
 ## Appendix: Gregorian equivalents
 
