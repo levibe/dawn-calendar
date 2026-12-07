@@ -521,6 +521,13 @@ button:disabled {
   color: var(--dusk);
 }
 
+/* Before the today look, so a leap-week day that is today still gets the sun fill. */
+.month td.is-extra,
+.extra-day,
+.swatch-extra {
+  background: var(--hatch);
+}
+
 .month td.is-today,
 .extra-day.is-today,
 .swatch-today {
@@ -572,12 +579,6 @@ button:disabled {
 .year-grid[data-show='greg'] .month td .gm {
   font-size: 0.625rem;
   color: var(--dusk);
-}
-
-.month td.is-extra,
-.extra-day,
-.swatch-extra {
-  background: var(--hatch);
 }
 
 .outside-week {

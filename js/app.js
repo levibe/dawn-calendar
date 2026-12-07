@@ -291,9 +291,8 @@ function renderBirthday() {
   let summary
   if (b.special) summary = `Your Dawn birthday is ${name}, which sits outside the week, so it has no weekday.`
   else summary = `Your Dawn birthday is ${code(b)}, ${name}. It is always a ${WEEKDAYS[b.weekday]}.`
-  if (b.special === 'leap-day' || isLeapWeek(b)) {
-    summary += ' That day exists only in long years, so it comes round every 4 to 6 years.'
-  }
+  if (b.special === 'leap-day') summary += ' Leap Day exists only in long years, so it comes round about every 4 years.'
+  if (isLeapWeek(b)) summary += ' That day is in the leap week, so it comes round every 5 or 6 years.'
 
   // The next five birthdays, starting with this year's if it hasn't passed.
   const rows = []
