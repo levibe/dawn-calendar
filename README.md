@@ -1,8 +1,14 @@
-# The Dawn Calendar Proposal
+<div align="center">
 
-December 6, 2026
+# The Dawn Calendar
 
-**Try it:** [levibe.github.io/dawn-calendar](https://levibe.github.io/dawn-calendar/) shows today's date, the year at a glance and a date converter.
+A proposed calendar of 13 four-week months that starts each year at the March equinox and names its months after virtues.
+
+**[Try it on the website](https://levibe.github.io/dawn-calendar/)** · [Read the proposal](#summary)
+
+</div>
+
+Proposal draft, December 6, 2026
 
 ## Summary
 
@@ -217,16 +223,6 @@ The dates below assume New Year on March 20. In Phase 1 the real New Year is a M
 | 13 | Mindfulness | Feb 19 – Mar 18 | Gregorian leap day (Feb 29) |
 
 Year Day and Leap Day (Phase 2) or a leap week (Phase 1) fill the days between Mindfulness 28 and the next New Year.
-
-## Website
-
-The site is live at [levibe.github.io/dawn-calendar](https://levibe.github.io/dawn-calendar/), published from `main` with GitHub Pages. `index.html` is a static page that explains the calendar, with today's date, a year view and a date converter. To run it locally:
-
-```sh
-python3 -m http.server
-```
-
-Then open http://localhost:8000. Run the calendar tests with `node --test` (Node 22.7 or later).
 
 ## License
 
