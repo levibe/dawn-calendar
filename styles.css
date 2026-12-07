@@ -17,6 +17,9 @@
   --text: 'Literata', Georgia, 'Times New Roman', serif;
 
   --measure: 36rem;
+  --wide-measure: 44rem;
+  /* Hatching marks days outside the regular weeks: the leap week, Year Day and Leap Day. */
+  --hatch: repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--sky) 4px 8px);
   --page: 76rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
 
@@ -43,8 +46,10 @@ body {
   font-variant-numeric: lining-nums;
 }
 
-a {
+a,
+.text-button {
   color: var(--night);
+  text-decoration: underline;
   text-decoration-color: var(--sun-deep);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
@@ -138,10 +143,6 @@ main > section {
   color: var(--night);
 }
 
-.phase-switch label {
-  font-weight: 400;
-}
-
 .switch input {
   position: absolute;
   opacity: 0;
@@ -212,8 +213,8 @@ main > .hero {
   color: var(--dusk);
 }
 
-.today-note {
-  margin-top: 0.5rem !important;
+.today-text .today-note {
+  margin-top: 0.5rem;
   font-style: italic;
 }
 
@@ -238,11 +239,12 @@ main > .hero {
   font-weight: 500;
 }
 
-.segment.q1 { background: var(--q1); }
-.segment.q2 { background: var(--q2); }
-.segment.q3 { background: var(--q3); }
-.segment.q4 { background: var(--q4); }
-.segment.rest { background: var(--rest); }
+/* Quarter tints, shared by the horizon segments and the year columns. */
+.q1 { background: var(--q1); }
+.q2 { background: var(--q2); }
+.q3 { background: var(--q3); }
+.q4 { background: var(--q4); }
+.rest { background: var(--rest); }
 
 .segment.extra {
   background: repeating-linear-gradient(135deg, var(--rest) 0 4px, var(--paper) 4px 8px);
@@ -308,11 +310,20 @@ main > .hero {
 /* ------------------------------------------------------------------ */
 /* How it works                                                        */
 
-.rules {
+.rules,
+.problems {
   margin: 0;
   display: grid;
   gap: 1.75rem 3rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+/* A rule's payoff: why it matters, set apart from what it is. */
+.rules dd.payoff {
+  margin-top: 0.75rem;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--sun);
+  font-style: italic;
 }
 
 .rules div {
@@ -381,10 +392,6 @@ button {
 .text-button {
   border: 0;
   background: none;
-  text-decoration: underline;
-  text-decoration-color: var(--sun-deep);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
 }
 
 button:disabled {
@@ -423,12 +430,6 @@ button:disabled {
   padding: 0.9rem 0.75rem 0.5rem;
   border-radius: 6px;
 }
-
-.column.q1 { background: var(--q1); }
-.column.q2 { background: var(--q2); }
-.column.q3 { background: var(--q3); }
-.column.q4 { background: var(--q4); }
-.column.rest { background: var(--rest); }
 
 .column h3 {
   display: flex;
@@ -501,7 +502,7 @@ button:disabled {
 }
 
 .month td {
-  padding: 0.2rem 0 0.15rem;
+  padding: 0.3rem 0;
   text-align: center;
   line-height: 1.1;
   border-top: 1px solid color-mix(in srgb, var(--night) 12%, transparent);
@@ -520,11 +521,20 @@ button:disabled {
   color: var(--dusk);
 }
 
-.month td.is-today {
+.month td.is-today,
+.extra-day.is-today,
+.swatch-today {
   background: var(--sun);
-  border-radius: 4px;
   box-shadow: inset 0 0 0 2px var(--sun-deep);
+}
+
+.month td.is-today,
+.extra-day.is-today {
   font-weight: 600;
+}
+
+.month td.is-today {
+  border-radius: 4px;
 }
 
 .month td.is-today .g {
@@ -556,6 +566,7 @@ button:disabled {
 .year-grid[data-show='greg'] .month td .g {
   font-size: 0.8125rem;
   color: var(--night);
+  white-space: nowrap;
 }
 
 .year-grid[data-show='greg'] .month td .gm {
@@ -563,13 +574,10 @@ button:disabled {
   color: var(--dusk);
 }
 
-.year-grid[data-show] .month td {
-  padding-block: 0.3rem;
-}
-
 .month td.is-extra,
-.extra-day {
-  background: repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--sky) 4px 8px);
+.extra-day,
+.swatch-extra {
+  background: var(--hatch);
 }
 
 .outside-week {
@@ -585,12 +593,6 @@ button:disabled {
   border: 1.5px dashed var(--night);
   border-radius: 4px;
   text-align: center;
-}
-
-.extra-day.is-today {
-  background: var(--sun);
-  box-shadow: inset 0 0 0 2px var(--sun-deep);
-  font-weight: 600;
 }
 
 .outside-note {
@@ -616,14 +618,16 @@ button:disabled {
   gap: 0.45rem;
 }
 
+.legend li[hidden] {
+  display: none;
+}
+
 .swatch {
   display: inline-block;
   width: 0.9rem;
   height: 0.9rem;
   border-radius: 3px;
 }
-
-.swatch-today { background: var(--sun); box-shadow: inset 0 0 0 2px var(--sun-deep); }
 
 .swatch-equinox {
   width: 0.45rem;
@@ -634,7 +638,6 @@ button:disabled {
 
 .swatch-extra {
   border: 1.5px dashed var(--night);
-  background: repeating-linear-gradient(135deg, var(--rest) 0 3px, var(--paper) 3px 6px);
 }
 
 /* ------------------------------------------------------------------ */
@@ -654,7 +657,7 @@ button:disabled {
 
 .birthday {
   margin-top: 3rem;
-  max-width: 44rem;
+  max-width: var(--wide-measure);
 }
 
 .birthday > p {
@@ -784,7 +787,7 @@ output {
 /* Questions and footer                                                */
 
 .faq details {
-  max-width: 44rem;
+  max-width: var(--wide-measure);
   border-top: 1px solid color-mix(in srgb, var(--night) 20%, transparent);
 }
 
@@ -813,26 +816,12 @@ output {
 }
 
 .footer p {
-  max-width: 44rem;
+  max-width: var(--wide-measure);
   margin: 0 0 0.5rem;
-}
-
-.legend li[hidden] {
-  display: none;
-}
-
-.year-grid[data-show='greg'] .month td .g {
-  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------ */
 /* Why change                                                          */
-
-.problems {
-  display: grid;
-  gap: 1.75rem 3rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-}
 
 .problems h3 {
   font-size: 1.15rem;
@@ -920,12 +909,4 @@ output {
   .firsts ol {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
-}
-
-/* A rule's payoff: why it matters, set apart from what it is. */
-.rules dd.payoff {
-  margin-top: 0.75rem;
-  padding-left: 0.85rem;
-  border-left: 3px solid var(--sun);
-  font-style: italic;
 }
