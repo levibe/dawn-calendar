@@ -22,16 +22,14 @@ export const MONTHS = [
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 // Year 0 begins at the March equinox of 2028, the expected arrival of artificial
-// general intelligence (provisional, see Open questions).
-// Earlier years are negative. Written out, they can also carry an era label:
-// −19 is 19 PD (Pre-Dawn) and 3 is 3 DE (Dawn Era).
+// general intelligence (provisional, see Open questions). Earlier years are negative.
 export const EPOCH_YEAR = 2028
 
 // Range the equinox algorithm and ΔT model below are trusted for.
 export const MIN_YEAR = 1800
 export const MAX_YEAR = 2300
 
-const DAY_MS = 86_400_000
+export const DAY_MS = 86_400_000
 const REFERENCE_OFFSET_HOURS = 3 // East Africa Time, UTC+3
 
 // ---------------------------------------------------------------------------
@@ -182,10 +180,18 @@ export function isLongYear(year, phase = 1) {
 
 export const dawnYear = (gregorianStartYear) => gregorianStartYear - EPOCH_YEAR
 
-// The Dawn years the converters cover: those whose New Year and next New Year
-// both fall inside the trusted equinox range, so years beginning in 1800–2299.
+// The years the site covers: those whose New Year and next New Year both fall
+// inside the trusted equinox range, so years beginning in 1800–2299.
 export const FIRST_START_YEAR = MIN_YEAR
 export const LAST_START_YEAR = MAX_YEAR - 1
+// The same bounds as Dawn years.
+export const FIRST_YEAR = dawnYear(FIRST_START_YEAR)
+export const LAST_YEAR = dawnYear(LAST_START_YEAR)
+
+/** Days in a month: 28, except Phase 1's Mindfulness, which is 35 in a leap-week year. */
+export function monthLength(startYear, month, phase = 1) {
+  return month === 13 && phase === 1 ? yearLength(startYear, 1) - 12 * 28 : 28
+}
 
 /** First and last day numbers of the covered years. Phase 2 years start on a different day. */
 export function dayRange(phase = 1) {
@@ -203,17 +209,16 @@ export function toDawn(n, phase = 1) {
   const startYear = n >= newYear(gy, phase) ? gy : gy - 1
   const index = n - newYear(startYear, phase)
   const length = yearLength(startYear, phase)
-  const base = { startYear, year: dawnYear(startYear), dayOfYear: index + 1, phase }
+  const base = { startYear, year: dawnYear(startYear), dayOfYear: index + 1 }
 
   if (phase === 2 && index >= 364) {
     const special = length === 366 && index === 364 ? 'leap-day' : 'year-day'
-    return { ...base, month: null, day: null, special, weekday: null, quarter: null }
+    return { ...base, month: null, day: null, special, weekday: null }
   }
 
   const month = Math.min(13, Math.floor(index / 28) + 1)
   const day = index - (month - 1) * 28 + 1
-  const quarter = month === 13 ? null : Math.ceil(month / 3)
-  return { ...base, month, day, special: null, weekday: (day - 1) % 7, quarter }
+  return { ...base, month, day, special: null, weekday: (day - 1) % 7 }
 }
 
 /**
@@ -230,10 +235,8 @@ export function fromDawn(year, month, day, phase = 1) {
     return start + length - 1
   }
   if (!Number.isInteger(month) || month < 1 || month > 13 || !Number.isInteger(day) || day < 1) return null
-  const index = (month - 1) * 28 + day - 1
-  const lastMonthDay = month === 13 && phase === 1 ? length - 12 * 28 : 28
-  if (day > lastMonthDay) return null
-  return start + index
+  if (day > monthLength(startYear, month, phase)) return null
+  return start + (month - 1) * 28 + day - 1
 }
 
 /** Short code: "C14" for Curiosity 14, "YD"/"LD" for Year Day and Leap Day. */
@@ -251,13 +254,19 @@ export function formatYear(year) {
   return year < 0 ? `−${-year}` : String(year)
 }
 
+/** "Justice 7", "Year Day" or "Leap Day" */
+export function dayName(dawn) {
+  if (dawn.special === 'year-day') return 'Year Day'
+  if (dawn.special === 'leap-day') return 'Leap Day'
+  return `${MONTHS[dawn.month - 1]} ${dawn.day}`
+}
+
 /** "Justice 7, −2" */
 export function longName(dawn) {
-  const name =
-    dawn.special === 'year-day'
-      ? 'Year Day'
-      : dawn.special === 'leap-day'
-        ? 'Leap Day'
-        : `${MONTHS[dawn.month - 1]} ${dawn.day}`
-  return `${name}, ${formatYear(dawn.year)}`
+  return `${dayName(dawn)}, ${formatYear(dawn.year)}`
+}
+
+/** Mindfulness 29 to 35, the leap week of a Phase 1 long year. */
+export function isLeapWeek(dawn) {
+  return dawn.month === 13 && dawn.day > 28
 }
