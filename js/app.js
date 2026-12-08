@@ -200,16 +200,16 @@ function renderYear() {
   const gregCell = (n) => {
     const { day } = fromDayNumber(n)
     const isEquinox = equinoxes.includes(n)
+    const isToday = n === TODAY
+    const suffix = `${isToday ? ', today' : ''}${isEquinox ? ', March equinox day' : ''}`
     if (n < start || n > last) {
       // An empty code line keeps rows the same height; the equinox can fall just before New Year.
-      const label = `${fmt('long', n)}${isEquinox ? ', March equinox day' : ''}`
-      return `<td class="is-outside${isEquinox ? ' is-equinox' : ''}" aria-label="${label}"><span class="gday">${day}</span><span class="dcode">&nbsp;</span></td>`
+      const classes = ['is-outside', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
+      return `<td class="${classes.join(' ')}" aria-label="${fmt('long', n)}${suffix}"><span class="gday">${day}</span><span class="dcode">&nbsp;</span></td>`
     }
     const d = toDawn(n, phase)
-    const isToday = n === TODAY
     const classes = [(d.special || isLeapWeek(d)) && 'is-extra', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
-    const label = `${fmt('long', n)}, ${dayName(d)}${isToday ? ', today' : ''}${isEquinox ? ', March equinox day' : ''}`
-    return `<td class="${classes.join(' ')}" aria-label="${label}"><span class="gday">${day}</span><span class="dcode">${code(d)}</span></td>`
+    return `<td class="${classes.join(' ')}" aria-label="${fmt('long', n)}, ${dayName(d)}${suffix}"><span class="gday">${day}</span><span class="dcode">${code(d)}</span></td>`
   }
   const gregMonth = ([y, m]) => {
     const first = dayNumber(y, m, 1)
@@ -413,11 +413,12 @@ $('year-today').addEventListener('click', () => {
 // Which calendar the year grid shows: Dawn, Gregorian, or Dawn with Gregorian dates. The Gregorian
 // view lays out real Gregorian months, so switching to or from it re-renders the grid.
 function showDates(value) {
+  const relayout = (value === 'greg') !== (state.show === 'greg')
   state.show = value
   $('year-grid').dataset.show = value
   $('legend-greg').hidden = value === 'dawn'
   $('legend-greg').textContent = value === 'greg' ? 'Small codes are Dawn dates' : 'Small numbers are Gregorian dates'
-  if (state.gridYear !== null) renderYear()
+  if (relayout && state.gridYear !== null) renderYear()
 }
 for (const radio of document.querySelectorAll('input[name="show"]')) {
   radio.addEventListener('change', () => showDates(radio.value))

@@ -580,6 +580,7 @@ button:disabled {
 /* The Gregorian view: real Gregorian months, each day with its Dawn code. */
 .year-grid[data-show='greg'] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
 }
 
 @media (max-width: 70rem) {
@@ -621,6 +622,10 @@ button:disabled {
 /* Days outside this Dawn year: no code, number in --dusk (APCA Lc 85 on white). */
 .month td.is-outside {
   color: var(--dusk);
+}
+
+.month td.is-outside.is-today {
+  color: var(--night);
 }
 
 .outside-week {
