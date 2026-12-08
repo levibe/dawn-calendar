@@ -140,10 +140,10 @@ function renderHero() {
   // longName() in two unbreakable halves, so a narrow column breaks only after the comma.
   const name = longName(d, state.era)
   const comma = name.indexOf(', ') + 1
-  const halves = [name.slice(0, comma), name.slice(comma + 1)].map((text) =>
-    Object.assign(document.createElement('span'), { textContent: text }),
+  const halves = comma ? [name.slice(0, comma), name.slice(comma + 1)] : [name]
+  $('today-long').replaceChildren(
+    ...halves.flatMap((text, i) => [i ? ' ' : '', Object.assign(document.createElement('span'), { textContent: text })]),
   )
-  $('today-long').replaceChildren(halves[0], ' ', halves[1])
   $('today-greg').textContent = fmt('long', TODAY)
   renderEraNote()
   $('today-note').textContent = d.special

@@ -442,9 +442,11 @@ main > .hero {
     font-size: clamp(7rem, (100cqi - var(--hero-gap) - var(--text-min)) / 2.9, 17rem);
   }
 
-  /* Below the width where 7rem and the text fit side by side, the text drops under the code, so the
-     code sizes from the full row again, shrinking past 7rem only on the narrowest phones. */
-  @container (width < 45rem) {
+  /* Below the width where 7rem and the text fit side by side (7rem × 2.9 + --text-min + the widest
+     --hero-gap, about 46.25rem), the text drops under the code, so the code sizes from the full row
+     again, shrinking past 7rem only on the narrowest phones. With the text below, the code has room
+     to be larger, so it grows as the text drops under it. */
+  @container (width < 46.5rem) {
     .today-code {
       font-size: clamp(min(7rem, 100cqi / 2.9), 26cqi, 100cqi / 2.9);
     }
@@ -455,7 +457,6 @@ main > .hero {
 .today-text {
   flex: 1 1 var(--text-min);
   max-width: var(--measure);
-  padding-bottom: var(--spacing-3);
 }
 
 .today-text p {
