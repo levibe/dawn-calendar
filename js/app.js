@@ -26,6 +26,8 @@ import {
   yearName,
   eraYear,
   fromEraYear,
+  moonPhases,
+  moonAge,
 } from './dawn.js'
 
 const $ = (id) => document.getElementById(id)
@@ -58,6 +60,8 @@ const state = {
   era: checked('era'), // how years are numbered: 'dawn' or 'human'
   today: null, // TODAY as a Dawn date in the current model, set by renderAll
   gridYear: null,
+  moonYear: null,
+  moonShow: checked('moon-show'), // the Moon by 'dawn' or 'greg' months
   convertDay: TODAY,
   show: checked('show'),
   convertTouched: false, // once the reader uses the converter, it stops following today
@@ -130,6 +134,18 @@ function setConvertDay(n) {
 }
 
 const quarterOf = (month) => (month === 13 ? 'rest' : `q${Math.ceil(month / 3)}`)
+
+/** The Gregorian months that days `first` to `last` touch, each as [its first day, its length]. */
+function gregorianMonths(first, last) {
+  const a = fromDayNumber(first)
+  const z = fromDayNumber(last)
+  const months = []
+  for (let [y, m] = [a.year, a.month]; y * 12 + m <= z.year * 12 + z.month; m === 12 ? (y++, (m = 1)) : m++) {
+    const start = dayNumber(y, m, 1)
+    months.push([start, dayNumber(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - start])
+  }
+  return months
+}
 
 // ---------------------------------------------------------------------------
 // Hero
@@ -217,10 +233,7 @@ function renderYear() {
     `${fmt('medium', start)} to ${fmt('medium', start + length - 1)}: ${length} days` +
     (extras ? `, including ${extras}.` : '.')
 
-  $('year-prev').disabled = Y <= FIRST_START_YEAR
-  $('year-next').disabled = Y >= LAST_START_YEAR
-  // Only offered once the reader has moved away from the current year.
-  $('year-today').hidden = Y === state.today.startYear
+  updateYearNav('year', Y)
 
   const cell = (n, month, dawnDay, leapWeek) => {
     const { day } = fromDayNumber(n)
@@ -293,9 +306,7 @@ function renderYear() {
     const label = `${fmt('long', n)}, ${dayName(d)}${isLeapWeek(d) ? ', leap week' : ''}${suffix}`
     return `<td class="${classes.join(' ')}">${srOnly(label)}<span class="gday" aria-hidden="true">${day}</span><span class="dcode" aria-hidden="true">${code(d)}</span></td>`
   }
-  const gregMonth = ([y, m]) => {
-    const first = dayNumber(y, m, 1)
-    const days = dayNumber(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - first
+  const gregMonth = ([first, days]) => {
     const lead = weekday(first)
     const slots = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => first + i)]
     while (slots.length % 7) slots.push(null)
@@ -310,19 +321,129 @@ function renderYear() {
         <tbody>${rows}</tbody>
       </table></div>`
   }
-  const gregMonths = () => {
-    const a = fromDayNumber(start)
-    const z = fromDayNumber(last)
-    const months = []
-    for (let [y, m] = [a.year, a.month]; y * 12 + m <= z.year * 12 + z.month; m === 12 ? (y++, (m = 1)) : m++) months.push([y, m])
-    return months
-  }
-
   $('year-grid').innerHTML =
     state.show === 'greg'
-      ? gregMonths().map(gregMonth).join('')
+      ? gregorianMonths(start, last).map(gregMonth).join('')
       : [1, 2, 3, 4].map((q) => column(`Q${q}`, '12 weeks', `q${q}`, [q * 3 - 2, q * 3 - 1, q * 3])).join('') +
         column('Rest', `${monthLength(Y, 13, model) / 7} weeks`, 'rest', [13], outsideWeek())
+}
+
+// ---------------------------------------------------------------------------
+// The Moon
+
+/** The Moon at `age` (0 new, 0.5 full), lit on the right while waxing, as seen from the north. */
+function moonDisc(age) {
+  const waxing = age < 0.5
+  const crescent = waxing ? age < 0.25 : age > 0.75
+  // The lit half circle, then the terminator, half an ellipse, back to the top: it bulges toward
+  // the lit side for a crescent and away from it past the quarter.
+  const limb = `A1 1 0 0 ${waxing ? 1 : 0} 0 1`
+  const terminator = `A${Math.abs(Math.cos(2 * Math.PI * age)).toFixed(3)} 1 0 0 ${waxing === crescent ? 0 : 1} 0 -1`
+  return `<svg class="moon-disc" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><circle class="dark" r="1" /><path class="lit" d="M0 -1 ${limb} ${terminator}Z" /><circle class="edge" r="1" /></svg>`
+}
+
+function renderMoon() {
+  const Y = state.moonYear
+  const { model } = state
+  const greg = state.moonShow === 'greg'
+  const start = newYear(Y, model)
+  const length = yearLength(Y, model)
+  const last = start + length - 1
+  const year = dawnYear(Y)
+  // The Gregorian view shows the whole Gregorian months the Dawn year touches, as the year grid does,
+  // so it can begin before New Year and end after the year's last day.
+  const gregMonths = gregorianMonths(start, last)
+  const [from, to] = greg ? [gregMonths[0][0], gregMonths.at(-1)[0] + gregMonths.at(-1)[1] - 1] : [start, last]
+  const fulls = moonPhases(from, to)
+    .filter((p) => p.kind === 'full')
+    .map((p) => p.day)
+  const fullsIn = (first, days) => fulls.filter((n) => n >= first && n < first + days)
+
+  $('moon-title').textContent = yearName(year, state.era)
+  updateYearNav('moon', Y)
+  $('moon-legend-extra').hidden = greg
+
+  const disc = (n) => {
+    const classes = ['moon-day', fulls.includes(n) && 'is-full', n === TODAY && 'is-today'].filter(Boolean)
+    return `<span class="${classes.join(' ')}">${moonDisc(moonAge(n))}</span>`
+  }
+  // `columns` keeps short Gregorian months on the same 31-day grid as long ones.
+  const week = (first, days, extra, columns = days) =>
+    `<span class="moon-week${extra ? ' is-extra' : ''}" style="--days:${columns}">${Array.from({ length: days }, (_, i) => disc(first + i)).join('')}</span>`
+  // Dawn days by code, Leap Day and Year Day by name, Gregorian days by date; phones get the short form.
+  const note = (first, days) => {
+    const here = fullsIn(first, days)
+    if (!here.length) return '<span class="long-label">No full moon</span><span class="short-label">None</span>'
+    const long = here.map((n) => {
+      if (greg) return fmt('dayMonth', n)
+      const d = toDawn(n, model)
+      return d.special ? dayName(d) : code(d)
+    })
+    const short = greg ? here.map((n) => fromDayNumber(n).day) : long
+    return `<span class="long-label">Full on ${long.join(' and ')}</span><span class="short-label">${short.join(', ')}</span>`
+  }
+  // The tint goes on the cells, not the row, so it stays out of the gap before a quarter.
+  const row = (cls, letter, name, cells, first, days, startsQuarter = false) => `
+    <tr${startsQuarter ? ' class="starts-quarter"' : ''}>
+      <th scope="row" class="${cls}"><span class="letter" aria-hidden="true">${letter}</span><span class="name">${name}</span></th>
+      <td class="${cls}"><span class="moon-weeks">${cells}</span></td>
+      <td class="${cls} moon-full">${note(first, days)}</td>
+    </tr>`
+
+  let rows
+  if (greg) {
+    rows = gregMonths.map(([first, days], i) => {
+      // "Mar 2026" on screen, "March 2026" to screen readers; phones show just "Mar".
+      const name = `<span class="visually-hidden">${fmt('monthYear', first)}</span><span aria-hidden="true">${fromDayNumber(first).year}</span>`
+      // A wider gap before each Gregorian quarter.
+      return row('plain', fmt('monthShort', first), name, week(first, days, false, 31), first, days, i > 0 && fromDayNumber(first).month % 3 === 1)
+    })
+  } else {
+    rows = MONTHS.map((name, i) => {
+      const first = start + i * 28
+      const days = monthLength(Y, i + 1, model)
+      const weeks = Array.from({ length: days / 7 }, (_, w) => week(first + w * 7, 7, w >= 4)).join('')
+      // A wider gap before each quarter and before Mindfulness.
+      return row(quarterOf(i + 1), name[0], name, weeks, first, days, i > 0 && i % 3 === 0)
+    })
+    // The equinox-aligned year ends with Leap Day and Year Day, outside the week.
+    if (model === 'equinox') {
+      const days = length - 364
+      const name = days === 2 ? 'Leap Day and Year Day' : 'Year Day'
+      rows.push(row('rest', '', name, week(start + 364, days, true), start + 364, days))
+    }
+  }
+
+  // Column heads: weekdays over Dawn weeks, dates over Gregorian days.
+  const heads = (labels) => `<span class="moon-week" style="--days:${labels.length}">${labels.map((l) => `<span>${l}</span>`).join('')}</span>`
+  const weekCount = model === 'week' ? length / 7 - 48 : 4
+  const columnHeads = greg
+    ? heads(Array.from({ length: 31 }, (_, i) => i + 1))
+    : heads(WEEKDAYS.map((name) => name[0])).repeat(weekCount)
+  const range = `${fmt('monthYear', from)} to ${fmt('monthYear', to)}`
+  $('moon-table').innerHTML = `
+    <caption class="visually-hidden">Full moons in ${greg ? `Gregorian months, ${range}` : yearName(year, state.era)}</caption>
+    <thead><tr>
+      <th scope="col"><span class="visually-hidden">Month</span></th>
+      <th scope="col"><span class="visually-hidden">Phase of the Moon each day</span><span class="moon-weeks" aria-hidden="true">${columnHeads}</span></th>
+      <th scope="col"><span class="visually-hidden">Full moon</span></th>
+    </tr></thead>
+    <tbody>${rows.join('')}</tbody>`
+
+  const months = greg
+    ? gregMonths.map(([first, days]) => [fmt('monthYear', first), first, days])
+    : MONTHS.map((name, i) => [name, start + i * 28, monthLength(Y, i + 1, model)])
+  const counts = months.map(([name, first, days]) => [name, fullsIn(first, days).length])
+  const none = counts.filter(([, c]) => c === 0).map(([name]) => `${name} has none.`)
+  const two = counts.filter(([, c]) => c === 2).map(([name]) => (greg ? `${name} has two: a blue moon.` : `${name} has two.`))
+  $('moon-span').textContent = [
+    greg ? `${range}: ${fulls.length} full moons.` : `${fulls.length} full moons.`,
+    ...none,
+    ...two,
+    !none.length && !two.length && 'Every month has one.',
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 // ---------------------------------------------------------------------------
@@ -485,6 +606,7 @@ function renderThisYear() {
 function renderAll() {
   state.today = toDawn(TODAY, state.model)
   state.gridYear ??= state.today.startYear
+  state.moonYear ??= state.today.startYear
   setDateLimits()
   setYearLimits()
   setConvertDay(state.convertDay) // the two models' ranges start on different days
@@ -492,6 +614,7 @@ function renderAll() {
   renderThisYear()
   renderHero()
   renderYear()
+  renderMoon()
   renderConverter()
   renderBirthday()
 }
@@ -528,23 +651,43 @@ document.addEventListener('click', (e) => openQuestion(e.target.closest('a[href^
 window.addEventListener('hashchange', () => openQuestion(location.hash))
 openQuestion(location.hash)
 
-for (const [id, otherId, step] of [
-  ['year-prev', 'year-next', -1],
-  ['year-next', 'year-prev', 1],
-]) {
-  $(id).addEventListener('click', () => {
-    state.gridYear += step
-    renderYear()
-    // At either end of the range the arrow disables itself, which would drop keyboard focus to the page.
-    if ($(id).disabled) $(otherId).focus()
+// Year at a glance and the Moon each page through years with their own arrows and Go to current year
+// button, ids prefixed with `nav`, each showing the start year in state[key].
+function updateYearNav(nav, Y) {
+  $(`${nav}-prev`).disabled = Y <= FIRST_START_YEAR
+  $(`${nav}-next`).disabled = Y >= LAST_START_YEAR
+  // Only offered once the reader has moved away from the current year.
+  $(`${nav}-today`).hidden = Y === state.today.startYear
+}
+
+function wireYearNav(nav, key, render) {
+  for (const [id, otherId, step] of [
+    [`${nav}-prev`, `${nav}-next`, -1],
+    [`${nav}-next`, `${nav}-prev`, 1],
+  ]) {
+    $(id).addEventListener('click', () => {
+      state[key] += step
+      render()
+      // At either end of the range the arrow disables itself, which would drop keyboard focus to the page.
+      if ($(id).disabled) $(otherId).focus()
+    })
+  }
+  $(`${nav}-today`).addEventListener('click', () => {
+    state[key] = state.today.startYear
+    render()
+    // The button just hid itself; keep keyboard focus in the year controls.
+    $($(`${nav}-next`).disabled ? `${nav}-prev` : `${nav}-next`).focus()
   })
 }
-$('year-today').addEventListener('click', () => {
-  state.gridYear = state.today.startYear
-  renderYear()
-  // The button just hid itself; keep keyboard focus in the year controls.
-  $($('year-next').disabled ? 'year-prev' : 'year-next').focus()
-})
+wireYearNav('year', 'gridYear', renderYear)
+wireYearNav('moon', 'moonYear', renderMoon)
+
+for (const radio of document.querySelectorAll('input[name="moon-show"]')) {
+  radio.addEventListener('change', () => {
+    state.moonShow = radio.value
+    renderMoon()
+  })
+}
 
 // Which calendar the year grid shows: Dawn, Gregorian, or Dawn with Gregorian dates. The Gregorian
 // view lays out real Gregorian months, so switching to or from it re-renders the grid.
@@ -575,12 +718,15 @@ function refreshToday() {
   const today = localToday()
   if (today === TODAY) return
   const followGrid = state.gridYear === state.today.startYear
+  const followMoon = state.moonYear === state.today.startYear
   TODAY = today
   state.today = toDawn(TODAY, state.model)
   if (followGrid) state.gridYear = state.today.startYear
+  if (followMoon) state.moonYear = state.today.startYear
   renderThisYear()
   renderHero()
   renderYear()
+  renderMoon()
   renderBirthday()
   if (!state.convertTouched) {
     setConvertDay(TODAY)

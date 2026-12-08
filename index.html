@@ -35,12 +35,12 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=38" />
+    <link rel="stylesheet" href="styles.css?v=39" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=38" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=39" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=38" />
-    <script type="module" src="js/app.js?v=38"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=39" />
+    <script type="module" src="js/app.js?v=39"></script>
   </head>
   <body>
     <header class="masthead">
@@ -276,6 +276,40 @@
         </form>
         <!-- The outputs above stay quiet; each form announces its own result here. -->
         <p id="announcer" class="visually-hidden" role="status"></p>
+      </section>
+
+      <section class="moon" aria-labelledby="moon-heading">
+        <h2 id="moon-heading">The Moon</h2>
+        <p class="moon-intro">
+          A Dawn month is 28 days, and the Moon takes about 29½ to go from full to full, so each month the full moon
+          comes a day and a half later. A month has one full moon or none: two years in three, one month goes without.
+          Switch to Gregorian to compare: its months run 28 to 31 days, so the full moon drifts unevenly, and every
+          few years a month gets two, a blue moon.
+        </p>
+        <div class="year-controls">
+          <div class="year-nav">
+            <button type="button" id="moon-prev" class="icon-button" aria-label="Previous year"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg></button>
+            <p id="moon-title" aria-live="polite"></p>
+            <button type="button" id="moon-next" class="icon-button" aria-label="Next year"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg></button>
+            <button type="button" id="moon-today" class="text-button" hidden>Go to current year</button>
+          </div>
+          <fieldset class="switch">
+            <legend class="visually-hidden">Months to show the Moon in</legend>
+            <label><input type="radio" name="moon-show" value="dawn" checked /> Dawn</label>
+            <label><input type="radio" name="moon-show" value="greg" /> Gregorian</label>
+          </fieldset>
+        </div>
+        <p class="year-span" id="moon-span"></p>
+        <table class="moon-table" id="moon-table"></table>
+        <ul class="legend">
+          <li><span class="swatch swatch-full"></span>Full moon</li>
+          <li><span class="swatch swatch-today"></span>Today</li>
+          <li id="moon-legend-extra"><span class="swatch swatch-extra"></span>Leap week, Year Day and Leap Day</li>
+        </ul>
+        <p class="moon-note">
+          Phases are dated in East Africa Time (UTC+3), like the equinox, so where you are one can fall a day earlier
+          or later. The Moon is drawn as seen from the Northern Hemisphere; in the south its light falls on the other side.
+        </p>
       </section>
 
       <section class="faq" aria-labelledby="faq-heading">
