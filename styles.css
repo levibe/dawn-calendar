@@ -94,6 +94,15 @@ body {
   font-variant-numeric: lining-nums;
 }
 
+/* Avoids a last line of one short word. */
+p,
+li,
+dd,
+td,
+summary {
+  text-wrap: pretty;
+}
+
 a,
 .text-button {
   color: var(--night);
@@ -398,7 +407,7 @@ main > .hero {
 .hero-date {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   --hero-gap: clamp(var(--spacing-6), 4vw, var(--spacing-7a));
   --text-min: var(--spacing-11a); /* the text column's narrowest width beside the code, wide enough for the era note */
   gap: var(--spacing-6) var(--hero-gap);
@@ -451,7 +460,11 @@ main > .hero {
 
 .today-text p {
   margin: 0;
-  text-wrap: pretty;
+}
+
+/* Kept whole, so the era note never ends on a stranded "About" or "numbering". */
+.today-text a {
+  white-space: nowrap;
 }
 
 .today-long span {
