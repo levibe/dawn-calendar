@@ -89,6 +89,12 @@ const announce = (el) => {
   }, 500)
 }
 
+/** Drops a pending announcement, for when the result it describes has just been redrawn. */
+const cancelAnnouncement = () => {
+  clearTimeout(announceTimer)
+  $('announcer').textContent = ''
+}
+
 const CONVERTER_FIELDS = ['greg-input', 'dawn-month', 'dawn-day', 'dawn-year']
 
 // Text for screen readers only. The visible spans beside it are aria-hidden, and some screen readers
@@ -454,6 +460,7 @@ function renderAll() {
 for (const radio of document.querySelectorAll('input[name="phase"]')) {
   radio.addEventListener('change', () => {
     state.phase = Number(radio.value)
+    cancelAnnouncement()
     renderAll()
   })
 }

@@ -1069,6 +1069,7 @@ output {
   }
 
   .month td.is-equinox::after,
+  .month td.is-today.is-equinox::after,
   .swatch-equinox {
     forced-color-adjust: none;
     background: CanvasText;
