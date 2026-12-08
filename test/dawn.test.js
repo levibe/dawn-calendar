@@ -28,6 +28,9 @@ import {
   FIRST_YEAR,
   LAST_YEAR,
   dayRange,
+  yearLength,
+  moonPhases,
+  moonAge,
 } from '../js/dawn.js'
 
 /** The first Gregorian year from `from` on that satisfies `pred`. */
@@ -160,5 +163,88 @@ test('both converters cover the same years, edge to edge', () => {
     assert.equal(fromDawn(a.year, 1, 1, model), first)
     assert.equal(toDawn(first - 1, model).startYear, FIRST_START_YEAR - 1)
     assert.equal(toDawn(last + 1, model).startYear, LAST_START_YEAR + 1)
+  }
+})
+
+// New and full moons (UT, to the minute) from the US Naval Observatory,
+// https://aa.usno.navy.mil/api/moon/phases/date?date=YYYY-01-01&nump=12
+const USNO_MOONS = [
+  ['new', '1801-01-14T16:35Z'],
+  ['full', '1801-01-29T22:29Z'],
+  ['new', '1801-02-13T03:37Z'],
+  ['full', '1801-02-28T15:20Z'],
+  ['new', '1900-01-01T13:52Z'],
+  ['full', '1900-01-15T19:07Z'],
+  ['new', '1900-01-31T01:22Z'],
+  ['full', '1900-02-14T13:50Z'],
+  ['new', '2000-01-06T18:14Z'],
+  ['full', '2000-01-21T04:40Z'],
+  ['new', '2000-02-05T13:03Z'],
+  ['full', '2000-02-19T16:27Z'],
+  ['full', '2026-01-03T10:03Z'],
+  ['new', '2026-01-18T19:52Z'],
+  ['full', '2026-02-01T22:09Z'],
+  ['new', '2026-02-17T12:01Z'],
+  ['full', '2099-01-07T01:52Z'],
+  ['new', '2099-01-21T09:09Z'],
+  ['full', '2099-02-05T12:50Z'],
+  ['new', '2099-02-20T04:07Z'],
+]
+
+test('new and full moons match USNO to within 2 minutes', () => {
+  // Within 40 seconds through 2026; by 2099 the ΔT model drifts about 100 seconds from USNO's.
+  for (const [kind, iso] of USNO_MOONS) {
+    const t = new Date(iso)
+    const n = Math.floor(t.getTime() / 86_400_000)
+    const match = moonPhases(n - 2, n + 2).find((p) => p.kind === kind)
+    assert.ok(Math.abs(match.time - t) < 120_000, `${kind} moon ${iso}: got ${match.time.toISOString()}`)
+  }
+})
+
+test('phases are dated in East Africa Time', () => {
+  // USNO's full moon at 22:29 UT on January 29, 1801 is 01:29 on the 30th in UTC+3.
+  const [phase] = moonPhases(dayNumber(1801, 1, 29), dayNumber(1801, 1, 30)).filter((p) => p.kind === 'full')
+  assert.equal(phase.day, dayNumber(1801, 1, 30))
+})
+
+test('new and full moons alternate, 29.2 to 29.9 days apart', () => {
+  const phases = moonPhases(dayNumber(1800, 1, 1), dayNumber(2300, 1, 1))
+  for (let i = 2; i < phases.length; i++) {
+    assert.notEqual(phases[i].kind, phases[i - 1].kind)
+    const gap = (phases[i].time - phases[i - 2].time) / 86_400_000
+    assert.ok(gap > 29.2 && gap < 29.9, `${phases[i].time.toISOString()}: ${gap} days`)
+  }
+})
+
+test('a month has at most one full moon, and two years in three have a month with none', () => {
+  for (const model of MODELS) {
+    let withDark = 0
+    for (let y = FIRST_START_YEAR; y <= LAST_START_YEAR; y++) {
+      const start = newYear(y, model)
+      const fulls = moonPhases(start, start + yearLength(y, model) - 1)
+        .filter((p) => p.kind === 'full')
+        .map((p) => p.day - start)
+      const counts = Array.from({ length: 13 }, (_, i) => {
+        const first = i * 28
+        return fulls.filter((d) => d >= first && d < first + monthLength(y, i + 1, model)).length
+      })
+      // Only the continuous week's 35-day Mindfulness can hold two.
+      for (const [i, c] of counts.entries()) assert.ok(c <= (i === 12 && model === 'week' ? 2 : 1))
+      const dark = counts.filter((c) => c === 0).length
+      assert.ok(dark <= 1, `${y}: ${dark} months without a full moon`)
+      withDark += dark
+    }
+    const share = withDark / (LAST_START_YEAR - FIRST_START_YEAR + 1)
+    assert.ok(share > 0.6 && share < 0.72, `${model}: ${share}`)
+  }
+})
+
+test("the Moon's age is about 0 at new moon and 0.5 at full", () => {
+  const first = dayNumber(2026, 1, 1)
+  for (const { kind, day } of moonPhases(first, first + 400)) {
+    const age = moonAge(day)
+    assert.ok(age >= 0 && age < 1)
+    if (kind === 'full') assert.ok(Math.abs(age - 0.5) < 0.02, `full moon day ${day}: ${age}`)
+    else assert.ok(age < 0.02 || age > 0.98, `new moon day ${day}: ${age}`)
   }
 })
