@@ -26,8 +26,8 @@
   --display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
   --text: 'Literata', Georgia, 'Times New Roman', serif;
 
-  --measure: 36rem;
-  --wide-measure: 44rem;
+  --measure: var(--spacing-12a); /* 585px */
+  --wide-measure: var(--spacing-13); /* 685px */
   /* Hatching marks days outside the regular weeks: the leap week, Year Day and Leap Day. */
   --hatch: repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--sky) 4px 8px);
   --page: 76rem;
@@ -70,7 +70,7 @@
 }
 
 html {
-  scroll-padding-top: 5rem;
+  scroll-padding-top: var(--spacing-8a);
 }
 
 body {
@@ -303,7 +303,7 @@ main > .hero {
 
 .segments {
   display: flex;
-  gap: 2px;
+  gap: var(--spacing-1);
   border-bottom: 3px solid var(--night);
 }
 
@@ -337,8 +337,8 @@ main > .hero {
   --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
   position: absolute;
   bottom: calc(var(--spacing-6) + 3px);
-  width: calc(var(--sun-size) + 1rem);
-  height: calc(var(--sun-size) / 2 + 0.5rem);
+  width: calc(var(--sun-size) + var(--spacing-5));
+  height: calc(var(--sun-size) / 2 + var(--spacing-4));
   translate: -50% 0;
   overflow: hidden;
   pointer-events: none;
@@ -432,7 +432,7 @@ main > .hero {
 
 .year-nav p {
   margin: 0;
-  min-width: 8.5rem;
+  min-width: var(--spacing-9a);
   text-align: center;
   font-family: var(--display);
   font-weight: 500;
@@ -448,8 +448,8 @@ button {
 .icon-button {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--spacing-7);
+  height: var(--spacing-7);
   padding: 0;
   border: 2px solid var(--night);
   border-radius: 50%;
@@ -457,8 +457,8 @@ button {
 }
 
 .icon-button svg {
-  width: 1rem;
-  height: 1rem;
+  width: var(--spacing-5);
+  height: var(--spacing-5);
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -753,14 +753,14 @@ button:disabled {
 
 .swatch {
   display: inline-block;
-  width: 0.9rem;
-  height: 0.9rem;
+  width: var(--spacing-5);
+  height: var(--spacing-5);
   border-radius: 3px;
 }
 
 .swatch-equinox {
-  width: 0.45rem;
-  height: 0.45rem;
+  width: var(--spacing-3);
+  height: var(--spacing-3);
   border-radius: 50%;
   background: var(--sun-deep);
 }
@@ -775,7 +775,7 @@ button:disabled {
 .convert-panes {
   display: grid;
   gap: var(--spacing-6) var(--spacing-7a);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--spacing-11a)), 1fr));
 }
 
 .pane,
@@ -818,8 +818,8 @@ select {
   padding-right: var(--spacing-6a);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231b2140' stroke-width='2'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 0.7rem center;
-  background-size: 0.7rem;
+  background-position: right var(--spacing-4a) center;
+  background-size: var(--spacing-4a);
 }
 
 /* A data URI can't read tokens: these strokes mirror --night's light (#1b2140) and dark (#dcdfef) values. */
@@ -847,7 +847,7 @@ input:disabled {
 output {
   display: block;
   margin-top: var(--spacing-5a);
-  min-height: 6rem;
+  min-height: var(--spacing-9);
 }
 
 .out-code {
