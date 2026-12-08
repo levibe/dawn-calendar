@@ -96,7 +96,9 @@ function renderHero() {
   const d = state.today
   $('today-code').textContent = code(d)
   // longName() in two unbreakable halves, so a narrow column breaks only after the comma.
-  const halves = [`${dayName(d)},`, yearName(d.year)].map((text) =>
+  const name = longName(d)
+  const comma = name.indexOf(', ') + 1
+  const halves = [name.slice(0, comma), name.slice(comma + 1)].map((text) =>
     Object.assign(document.createElement('span'), { textContent: text }),
   )
   $('today-long').replaceChildren(halves[0], ' ', halves[1])

@@ -286,15 +286,27 @@ main > .hero {
   margin: 0;
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(7rem, 24vw, 17rem); /* for browsers without container units */
-  /* Leaves the text column --text-min beside the widest code, M30 (2.88em wide). At the 7rem floor
-     there isn't room, so the text drops below instead; on the narrowest phones the floor gives way
-     so the code still fits the column. */
-  font-size: clamp(min(7rem, 100cqi / 2.9), (100cqi - var(--hero-gap) - var(--text-min)) / 2.9, 17rem);
+  font-size: clamp(7rem, 24vw, 17rem); /* without container units; see below */
   /* Dimmed in dark so the giant glyph doesn't glare. */
   color: light-dark(var(--night), color-mix(in srgb, var(--night) 85%, var(--sky)));
   line-height: 0.8;
   letter-spacing: -0.04em;
+}
+
+/* In @supports because the var()s would otherwise override the fallback above and then fail. */
+@supports (width: 1cqi) {
+  /* Leaves the text column --text-min beside the widest code, M30 (2.88em wide). */
+  .today-code {
+    font-size: clamp(7rem, (100cqi - var(--hero-gap) - var(--text-min)) / 2.9, 17rem);
+  }
+
+  /* Below the width where 7rem and the text fit side by side, the text drops under the code, so the
+     code sizes from the full row again, shrinking past 7rem only on the narrowest phones. */
+  @container (width < 40rem) {
+    .today-code {
+      font-size: clamp(min(7rem, 100cqi / 2.9), 26cqi, 100cqi / 2.9);
+    }
+  }
 }
 
 .today-text {
