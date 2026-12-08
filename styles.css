@@ -295,7 +295,7 @@ main > .hero {
 }
 
 .today-text .today-note {
-  margin-top: var(--spacing-4);
+  margin-top: var(--spacing-4a);
   font-style: italic;
 }
 
