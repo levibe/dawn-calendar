@@ -10,7 +10,6 @@ import {
   dayRange,
   dayNumber,
   fromDayNumber,
-  weekday,
   equinoxDay,
   newYear,
   yearLength,
@@ -34,7 +33,6 @@ const formatters = {
   medium: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', dateStyle: 'medium' }),
   dayMonth: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', day: 'numeric', month: 'short' }),
   monthShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', month: 'short' }),
-  weekdayShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', weekday: 'short' }),
 }
 const fmt = (style, n) => formatters[style].format(new Date(n * DAY_MS))
 const isoDate = (n) => new Date(n * DAY_MS).toISOString().slice(0, 10)
@@ -321,23 +319,6 @@ function renderBirthday() {
 // ---------------------------------------------------------------------------
 // Wiring
 
-// "Why change": the weekday each month starts on, Gregorian vs Dawn.
-function renderFirsts() {
-  const { year } = fromDayNumber(TODAY)
-  const item = (label, n) =>
-    `<li${weekday(n) === 0 ? ' class="is-monday"' : ''}><span class="firsts-month">${label}</span><span class="firsts-day">${fmt('weekdayShort', n)}</span></li>`
-  $('firsts-year').textContent = year
-  $('firsts-greg').innerHTML = [...Array(12)]
-    .map((_, m) => {
-      const n = dayNumber(year, m + 1, 1)
-      return item(fmt('monthShort', n), n)
-    })
-    .join('')
-  // Every Dawn month starts on a Monday; any Monday labels it.
-  const monday = TODAY - weekday(TODAY)
-  $('firsts-dawn').innerHTML = MONTHS.map((name) => item(name[0], monday)).join('')
-}
-
 // The date pickers cover the same years as the Dawn form and the year view.
 function setDateLimits() {
   const [first, last] = dayRange(state.phase)
@@ -409,7 +390,6 @@ function refreshToday() {
   state.today = toDawn(TODAY, state.phase)
   if (followGrid) state.gridYear = state.today.startYear
   $('this-year').textContent = formatYear(state.today.year)
-  renderFirsts()
   renderHero()
   renderYear()
   renderBirthday()
@@ -428,5 +408,4 @@ window.addEventListener('pageshow', (e) => {
 setInterval(refreshToday, 60_000)
 
 showDates(checked('show'))
-renderFirsts()
 renderAll()

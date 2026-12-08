@@ -19,20 +19,20 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=10" />
+    <link rel="stylesheet" href="styles.css?v=11" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=10" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=11" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=10" />
-    <script type="module" src="js/app.js?v=10"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=11" />
+    <script type="module" src="js/app.js?v=11"></script>
   </head>
   <body>
     <header class="masthead">
       <a class="wordmark" href="#top">The Dawn Calendar</a>
       <fieldset class="switch phase-switch">
         <legend class="visually-hidden">Show dates in</legend>
-        <label><input type="radio" name="phase" value="1" checked /> Phase 1 <span>alongside Gregorian</span></label>
-        <label><input type="radio" name="phase" value="2" /> Phase 2 <span>after adoption</span></label>
+        <label><input type="radio" name="phase" value="1" checked /> Phase 1 <span>Transitional</span></label>
+        <label><input type="radio" name="phase" value="2" /> Phase 2 <span>Standard</span></label>
       </fieldset>
       <a class="proposal-link" href="https://github.com/levibe/dawn-calendar#readme">Read the proposal</a>
     </header>
@@ -84,17 +84,6 @@
             </p>
           </div>
         </div>
-        <figure class="firsts">
-          <figcaption>The weekday each month starts on, <span id="firsts-year"></span></figcaption>
-          <div class="firsts-row">
-            <p class="firsts-label">Gregorian</p>
-            <ol id="firsts-greg"></ol>
-          </div>
-          <div class="firsts-row">
-            <p class="firsts-label">Dawn, every year</p>
-            <ol id="firsts-dawn"></ol>
-          </div>
-        </figure>
       </section>
 
       <section class="how" aria-labelledby="how-heading">
@@ -147,9 +136,10 @@
           <div>
             <dt>Adopted in two phases</dt>
             <dd>
-              In Phase 1 the calendar runs alongside the Gregorian calendar. New Year is the Monday nearest the equinox
-              day, and a leap week every 5 or 6 years keeps it in step. In Phase 2, once widely adopted, the year starts
-              on the equinox day itself, and Year Day and Leap Day sit outside the week.
+              In Phase 1, the transitional phase, the calendar runs alongside the Gregorian calendar. New Year is the
+              Monday nearest the equinox day, and a leap week every 5 or 6 years keeps it in step. In Phase 2, the
+              standard phase, once widely adopted, the year starts on the equinox day itself, and Year Day and Leap Day
+              sit outside the week.
             </dd>
             <dd class="payoff">
               You can start using it today without breaking the week everyone else relies on. The bigger change waits
@@ -241,10 +231,23 @@
         <details>
           <summary>Why not start every year exactly on the equinox right away?</summary>
           <p>
-            Thirteen 4-week months make 364 days, about a day and a quarter short of a solar year. Starting exactly on
-            the equinox every year means adding days that belong to no week, and while only some people use the
-            calendar, its Mondays would drift away from everyone else's. So Phase 1 keeps the real week: New Year is the
-            Monday within 3 days of the equinox day, and a whole leap week makes up the difference every 5 or 6 years.
+            Thirteen 4-week months make 364 days, about 1¼ days short of a solar year. Starting exactly on the equinox
+            every year means adding days that belong to no week, and while only some people use the calendar, its
+            Mondays would drift away from everyone else's. So Phase 1 keeps the real week: New Year is the Monday within
+            3 days of the equinox day, and a whole leap week makes up the difference every 5 or 6 years.
+          </p>
+        </details>
+        <details>
+          <summary>Why a leap week?</summary>
+          <p>
+            It keeps the days of the Dawn week, Monday to Sunday, in step with the Gregorian week during the
+            transitional phase. A 364-day year is exactly 52 weeks, so each date falls on the same weekday every year. A
+            single leap day would either move every date to a different weekday or pull the Dawn week out of line with
+            the Gregorian one. A whole week keeps both: every date stays on its weekday, and a Dawn Monday is always a
+            Gregorian Monday. It goes at the end of Mindfulness, the rest month, so the 12 working months never change
+            length. Business already works this way: ISO week-numbering years and retail calendars add a 53rd week every
+            5 or 6 years. In the standard phase there's no other week to keep in step with, so Year Day and Leap Day
+            replace the leap week: they sit outside the week, and each year starts on the equinox day itself.
           </p>
         </details>
         <details>
@@ -254,6 +257,16 @@
             outside the week, so the traditional seven-day cycle shifts. Religious objections to that stalled
             fixed-calendar reform at the League of Nations in the 1930s and the United Nations in 1955, so Phase 2 needs
             broad acceptance or a decision to keep the leap week.
+          </p>
+        </details>
+        <details>
+          <summary>Hasn't this been tried before?</summary>
+          <p>
+            Many times. Moses Cotsworth's International Fixed Calendar, 13 months of 28 days, was used inside Kodak
+            from 1928 to 1989, and the equinox New Year and noon rule come from the Solar Hijri calendar, Iran's civil
+            calendar today. Fixed calendars stalled as world standards because they broke the week. What's new here is
+            the combination, and Phase 1: the calendar can be used now without breaking the week.
+            <a href="https://github.com/levibe/dawn-calendar#prior-art">See the prior art.</a>
           </p>
         </details>
         <details>
@@ -298,6 +311,37 @@
           </p>
         </details>
         <details>
+          <summary>How do monthly bills work with 13 months?</summary>
+          <p>
+            Rent, salaries and subscriptions priced per month become 13 smaller payments a year, or stay on Gregorian
+            months while both calendars run. In Phase 1, Mindfulness runs 35 days in leap-week years, so contracts need
+            a rule for that longer month. In return, all the other months are exactly 4 weeks with 20 weekdays, so a
+            month's pay always covers the same number of working days.
+          </p>
+        </details>
+        <details>
+          <summary>What happens to holidays like Christmas?</summary>
+          <p>
+            They keep the calendars they follow now. Christmas stays on December 25, which in Phase 1 lands on a Dawn
+            date that shifts by up to a week from year to year, and Easter, Ramadan, Diwali and Lunar New Year keep
+            following their religious and lunar calendars. A holiday set on a Dawn date falls on the same weekday every
+            year: put it on a Monday and it always makes a long weekend, but one that lands mid-week stays mid-week.
+          </p>
+        </details>
+        <details>
+          <summary>How were the month names chosen?</summary>
+          <p>
+            From the
+            <a href="https://www.viacharacter.org/character-strengths">VIA Classification of Character Strengths and Virtues</a>,
+            which groups the virtues that recur across the world's religious and philosophical traditions into six:
+            Wisdom, Courage, Humanity, Justice, Temperance and Transcendence. Each group names two months (Humanity
+            three), spaced so each pair sits half a year apart.
+            <a href="https://doi.org/10.1007/s10902-005-3646-8">A field study</a> found broad agreement on VIA's strengths
+            among Kenyan Maasai, Inughuit in Greenland and US students.
+            <a href="https://github.com/levibe/dawn-calendar#naming-rules">See the naming rules.</a>
+          </p>
+        </details>
+        <details>
           <summary>Do the month names work in other languages?</summary>
           <p>
             The A to M pattern only holds in English. Other languages can use the English names as proper names, as
@@ -311,6 +355,7 @@
       <p>
         A draft proposal: month names and year numbering are provisional.
         <a href="https://github.com/levibe/dawn-calendar#readme">Read the full proposal and its open questions.</a>
+        Questions or ideas? Email <a href="mailto:hello@levi.is">hello@levi.is</a>.
       </p>
       <p>
         Proposal text under <a href="LICENSE-CC-BY-4.0">CC BY 4.0</a>, code under the

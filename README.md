@@ -1,6 +1,14 @@
-# The Dawn Calendar Proposal
+<div align="center">
 
-December 6, 2026
+# The Dawn Calendar
+
+A proposed calendar of 13 four-week months that starts each year at the March equinox and names its months after virtues.
+
+**[Try it on the website](https://levibe.github.io/dawn-calendar/)** · [Read the proposal](#summary)
+
+</div>
+
+Proposal draft, December 6, 2026
 
 ## Summary
 
@@ -10,8 +18,8 @@ The Gregorian calendar makes planning irregular, starts the year at no cosmic ma
 - **Cadence:** four identical 12-week quarters, then a 4-week rest and close month.
 - **Year start:** the March equinox, judged by whether it falls before noon East Africa Time (UTC+3).
 - **Months:** 13 virtue names whose initials run A to M, so a month's letter is its position.
-- **Phase 1 (alongside Gregorian):** a leap week every 5–6 years keeps weekdays in sync with the rest of the world.
-- **Phase 2 (after adoption):** Year Day and Leap Day sit outside the week, so the year can start on the equinox day.
+- **Phase 1, Transitional:** a leap week every 5–6 years keeps weekdays in sync with the rest of the world.
+- **Phase 2, Standard:** Year Day and Leap Day sit outside the week, so the year can start on the equinox day.
 
 ## Motivation
 
@@ -53,7 +61,7 @@ East Africa ties the calendar to the planet and the species rather than to one e
 
 The 13 months are named after virtues whose initials run A to M, so each month's letter is also its position and a date can be written as `C14` (Curiosity 14). The names below are provisional.
 
-| # | Name | Category | Alternates |
+| # | Name | Virtue group | Alternates |
 | --- | --- | --- | --- |
 | 1 | Aspiration | Transcendence | Awe |
 | 2 | Bravery | Courage | Boldness |
@@ -73,8 +81,8 @@ The 13 months are named after virtues whose initials run A to M, so each month's
 
 - **Initials A to M:** alphabetical order equals calendar order, and no two months share a first letter.
 - **Unique abbreviations:** the three-letter forms (Asp, Bra, Cur…) clash with no Gregorian month or weekday abbreviation.
-- **Spread across a cross-cultural framework:** categories follow the six virtue groups of the VIA Classification (Peterson & Seligman, 2004), drawn from traditions worldwide.
-- **Spaced through the year:** every category appears twice, and Humanity three times. Months 1–5 and 7–11 repeat the same category order, so each pair sits half a year apart, and Temperance closes each half: Forgiveness ends the first, Mindfulness the second. Kindness and Love are the only neighbouring months that share a category.
+- **Spread across a cross-cultural framework:** each month belongs to one of the six virtue groups of the [VIA Classification of Character Strengths and Virtues](https://www.viacharacter.org/character-strengths), published by psychologists Christopher Peterson and Martin Seligman in 2004 (VIA originally stood for Values in Action): Wisdom, Courage, Humanity, Justice, Temperance and Transcendence. Its authors found these six recurring across Confucian, Taoist, Buddhist, Hindu, Greek, Jewish, Christian and Islamic thought, so the groups spread the names over virtues many cultures share and keep any one kind from crowding out the rest. A field study found broad agreement on VIA's strengths among Kenyan Maasai, Inughuit in northern Greenland and US students ([Biswas-Diener, 2006](https://doi.org/10.1007/s10902-005-3646-8)). The groups guide the spread, not the wording: Aspiration, Dignity, Empathy and Mindfulness stand in for VIA's hope, fairness, social intelligence and self-regulation.
+- **Spaced through the year:** every group appears twice, and Humanity three times. Months 1–5 and 7–11 repeat the same group order, so each pair sits half a year apart, and Temperance closes each half: Forgiveness ends the first, Mindfulness the second. Kindness and Love are the only neighbouring months that share a group.
 - **Complementary pairs:** Aspiration looks forward and Gratitude looks back; Curiosity looks outward and Insight inward; Dignity and Justice cover the respect owed to each person and the fairness owed to all.
 - **No people, gods, nations or hemispheres:** nothing in the names depends on one culture or one season.
 
@@ -123,9 +131,9 @@ Business continues during the rest month, so its revenue and costs still need a 
 
 ## Adoption phases
 
-Phase 1 keeps the calendar in step with the world's seven-day week while it runs alongside the Gregorian calendar; Phase 2 drops that constraint once the calendar is the civil standard, and starts each year on the equinox day.
+Phase 1, the transitional phase, keeps the calendar in step with the world's seven-day week while it runs alongside the Gregorian calendar; Phase 2, the standard phase, drops that constraint once the calendar is the civil standard, and starts each year on the equinox day.
 
-|  | Phase 1: alongside Gregorian | Phase 2: after adoption |
+|  | Phase 1: Transitional | Phase 2: Standard |
 | --- | --- | --- |
 | New Year | Monday nearest the equinox day | The equinox day |
 | Common year | 364 days | 365 days (364 + Year Day) |
@@ -148,9 +156,9 @@ Phase 1 keeps the calendar in step with the world's seven-day week while it runs
 - **Leap Day** comes before Year Day in years when the next equinox day is 366 days away. It also sits outside the week.
 - Because leap days follow the observed equinox, they arrive usually every 4 years and occasionally every 5, about 8 every 33 years, as in Iran's Solar Hijri calendar.
 
-### Transition
+### Switching to Phase 2
 
-Switch in a year whose equinox day is a Monday, which comes every 5 to 11 years (2028, 2039, 2045, 2050…). Phase 1's New Year is then the equinox day itself, so both phases agree: no transition days, no shortened month, and the week stays in step with the rest of the world until the first day outside the week. From then on, each Year Day and Leap Day moves the calendar's weekdays against the world's.
+Switch in a year whose equinox day is a Monday, which comes every 5 to 11 years (2028, 2039, 2045, 2050…). Phase 1's New Year is then the equinox day itself, so both phases agree: no in-between days, no shortened month, and the week stays in step with the rest of the world until the first day outside the week. From then on, each Year Day and Leap Day moves the calendar's weekdays against the world's.
 
 ## Prior art
 
@@ -192,7 +200,7 @@ The largest risk is Phase 2: days outside the week, like Year Day and Leap Day, 
 - [ ] **Equinox authority.** Name who publishes the official equinox times, such as a national observatory or an international body, and fix each year's New Year well in advance.
 - [ ] **Final month names.** Settle the provisional list and alternates, weighing shorter names (Awe for Aspiration), or adopt the cosmic-story set instead.
 - [ ] **Rest-month accounting.** Report month 13 as a fifth period, or fold it into a 16-week Q4.
-- [ ] **Phase 2 trigger.** Define the level of adoption that starts the transition, and whether Phase 2 proceeds if objections to the broken week persist.
+- [ ] **Phase 2 trigger.** Define the level of adoption that starts the switch, and whether Phase 2 proceeds if objections to the broken week persist.
 
 ## Appendix: Gregorian equivalents
 
@@ -215,16 +223,6 @@ The dates below assume New Year on March 20. In Phase 1 the real New Year is a M
 | 13 | Mindfulness | Feb 19 – Mar 18 | Gregorian leap day (Feb 29) |
 
 Year Day and Leap Day (Phase 2) or a leap week (Phase 1) fill the days between Mindfulness 28 and the next New Year.
-
-## Website
-
-`index.html` is a static page that explains the calendar, with today's date, a year view and a date converter. To run it locally:
-
-```sh
-python3 -m http.server
-```
-
-Then open http://localhost:8000. Run the calendar tests with `node --test` (Node 22.7 or later).
 
 ## License
 
