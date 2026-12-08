@@ -19,12 +19,12 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=12" />
+    <link rel="stylesheet" href="styles.css?v=13" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=12" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=13" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=12" />
-    <script type="module" src="js/app.js?v=12"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=13" />
+    <script type="module" src="js/app.js?v=13"></script>
   </head>
   <body>
     <header class="masthead">
@@ -45,6 +45,7 @@
             <p class="today-long" id="today-long"></p>
             <p class="today-greg" id="today-greg"></p>
             <p class="today-note" id="today-note"></p>
+            <p class="today-note" id="phase-note" hidden></p>
           </div>
         </div>
         <div class="horizon" id="horizon" aria-hidden="true"></div>
@@ -103,13 +104,12 @@
           <div>
             <dt>The year starts at the March equinox</dt>
             <dd>
-              The equinox is when the Sun crosses the equator and day and night are nearly equal everywhere on Earth. A single rule turns it into a date: if
-              the equinox falls before noon East Africa Time (UTC+3), that date is the equinox day; otherwise it is the
-              next date.
+              The equinox is when the Sun crosses the equator and day and night are nearly equal everywhere on Earth. A
+              single rule turns it into a date: if the equinox falls before noon East Africa Time (UTC+3), that date is
+              the equinox day; otherwise it is the next date.
             </dd>
             <dd class="payoff">
-              New Year marks a real event that the whole planet shares at the same instant: the start of spring in the
-              north and autumn in the south.
+              New Year is tied to a real cosmic event, one the whole planet shares at the same instant.
             </dd>
           </div>
           <div>

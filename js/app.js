@@ -34,6 +34,8 @@ const formatters = {
   medium: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', dateStyle: 'medium' }),
   dayMonth: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', day: 'numeric', month: 'short' }),
   monthShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', month: 'short' }),
+  weekdayMonthDay: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', weekday: 'long', month: 'long', day: 'numeric' }),
+  monthDay: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', month: 'long', day: 'numeric' }),
   monthYear: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', month: 'long', year: 'numeric' }),
 }
 const fmt = (style, n) => formatters[style].format(new Date(n * DAY_MS))
@@ -99,6 +101,15 @@ function renderHero() {
     : isLeapWeek(d)
       ? 'This is the leap week, which comes every 5 or 6 years.'
       : `The ${ordinal(d.day)} of every month is always a ${WEEKDAYS[d.weekday]}.`
+
+  // Phase 2 moves New Year to the equinox day, so say why today's date and weekday changed.
+  const ny1 = newYear(d.startYear, 1)
+  const ny2 = newYear(d.startYear, 2)
+  $('phase-note').hidden = state.phase !== 2
+  $('phase-note').textContent =
+    ny1 === ny2
+      ? `Both phases start this year on ${fmt('weekdayMonthDay', ny2)}, so the dates match.`
+      : `In Phase 2 the year starts on the equinox day, ${fmt('weekdayMonthDay', ny2)}, instead of the nearest Monday, ${fmt('monthDay', ny1)}, so today is ${code(d)} rather than ${code(toDawn(TODAY, 1))}, and the Dawn week runs on its own.`
 
   // Horizon: 13 equal months, the sun at today's position.
   const length = yearLength(d.startYear, state.phase)
@@ -190,7 +201,7 @@ function renderYear() {
   const column = (label, note, cls, months, extra = '') => `
     <div class="column ${cls}">
       <h3>${label}<span>${note}</span></h3>
-      ${months.map(monthTable).join('')}
+      <div class="column-months">${months.map(monthTable).join('')}</div>
       ${extra}
     </div>`
 

@@ -416,24 +416,33 @@ button:disabled {
 .year-grid {
   display: grid;
   gap: 0.75rem;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: start;
 }
 
-@media (max-width: 70rem) {
-  .year-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+/* Both views read like a Gregorian wall calendar: left to right, three months a row. In the Dawn
+   view each row is a quarter, so a Dawn month sits where the Gregorian month it overlaps does. */
+.column-months,
+.year-grid[data-show='greg'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+@media (max-width: 52rem) {
+  .column-months,
+  .year-grid[data-show='greg'] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   }
 }
 
 .column {
-  padding: 0.9rem 0.75rem 0.5rem;
+  padding: 0.9rem 0.75rem 0.75rem;
   border-radius: 6px;
 }
 
 .column h3 {
   display: flex;
-  justify-content: space-between;
+  gap: 0.75rem;
   align-items: baseline;
   margin-bottom: 0.5rem;
 }
@@ -446,7 +455,6 @@ button:disabled {
 
 /* Months sit on white inside their tinted quarter, so small grey text stays legible. */
 .month-card {
-  margin-bottom: 0.6rem;
   padding: 0.5rem 0.5rem 0.35rem;
   background: var(--paper);
   border-radius: 4px;
@@ -579,18 +587,7 @@ button:disabled {
 
 /* The Gregorian view: real Gregorian months, each day with its Dawn code. */
 .year-grid[data-show='greg'] {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: stretch;
-}
-
-@media (max-width: 70rem) {
-  .year-grid[data-show='greg'] {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  }
-}
-
-.year-grid[data-show='greg'] .month-card {
-  margin-bottom: 0;
+  padding: 0 0.75rem;
 }
 
 .greg-cap {
@@ -632,7 +629,7 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin: -0.25rem 0 1rem;
+  margin: 0.6rem 0 0;
 }
 
 .extra-day {
