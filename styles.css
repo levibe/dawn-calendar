@@ -30,7 +30,7 @@
   --wide-measure: var(--spacing-13); /* 685px */
   /* Hatching marks days outside the regular weeks: the leap week, Year Day and Leap Day. */
   --hatch: repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--sky) 4px 8px);
-  --page: 76rem;
+  --page: var(--spacing-14); /* 1109px */
   /* Spacing: the golden-ratio scale from the Momentum extension (also in selfstudy and Momentum's
      admin site). Steps up to 100px are hand-tuned; above that each grows ×1.618. An "a" step is the
      minor step above its full step (×1.382). Values in rem, px at a 16px root in comments. */
