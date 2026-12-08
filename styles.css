@@ -1,17 +1,27 @@
 /* The year reads as one sunrise: quarters brighten from lavender to gold,
-   and the rest month is the blue-grey before dawn. */
+   and the rest month is the blue-grey before dawn. The page follows the system's
+   light or dark setting. Text pairs keep APCA Lc 75 (60 on bold) in both. */
 :root {
-  --night: #1b2140;
-  --dusk: #4b5383;
-  --sky: #eef0f7;
-  --paper: #ffffff;
+  color-scheme: light dark;
+
+  --night: light-dark(#1b2140, #dcdfef); /* text; off-white in dark so it doesn't glare */
+  --dusk: light-dark(#4b5383, #cdd1ef); /* secondary text */
+  --faint: light-dark(#626996, #cdd1ef); /* tiny reference numbers on --paper */
+  --rule: light-dark(#1b2140, #9aa0c5); /* thick section rules, quieter than text in dark */
+  --sky: light-dark(#eef0f7, #12152b); /* page */
+  --paper: light-dark(#ffffff, #1c2140); /* cards and fields */
+  --raised: light-dark(#ffffff, #2c3258); /* the switch's chosen option */
+  --shadow: light-dark(color-mix(in srgb, #1b2140 20%, transparent), rgb(0 0 0 / 0.5));
   --sun: #f0a63a;
-  --sun-deep: #b86a00;
-  --q1: #e2e1f5;
-  --q2: #f5dbe4;
-  --q3: #fae0cb;
-  --q4: #f7ebc0;
-  --rest: #cfd4e8;
+  --sun-edge: #b86a00; /* ring around the sun and today */
+  --on-sun: #1b2140; /* text on the sun fill, dark in both themes */
+  --sun-deep: light-dark(#b86a00, #f5b04a); /* accents on the page: links, focus, equinox dot */
+  --error: light-dark(#9b2c2c, #ffc4ba);
+  --q1: light-dark(#e2e1f5, #2c2b55);
+  --q2: light-dark(#f5dbe4, #3e2740);
+  --q3: light-dark(#fae0cb, #4b2f1d);
+  --q4: light-dark(#f7ebc0, #4a3d18);
+  --rest: light-dark(#cfd4e8, #282d48);
 
   --display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
   --text: 'Literata', Georgia, 'Times New Roman', serif;
@@ -22,8 +32,6 @@
   --hatch: repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--sky) 4px 8px);
   --page: 76rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
-
-  color-scheme: light;
 }
 
 *,
@@ -134,6 +142,8 @@ main > section {
   position: relative;
   margin: 0; /* the form's label rule adds a bottom margin */
   padding: 0.3rem 0.9rem;
+  /* Darker than --dusk so the unchosen options keep APCA Lc 75 on the track. */
+  color: color-mix(in srgb, var(--dusk) 55%, var(--night));
   border-radius: 999px;
   font-size: 0.875rem;
   cursor: pointer;
@@ -150,8 +160,8 @@ main > section {
 }
 
 .switch label:has(input:checked) {
-  background: var(--paper);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--night) 20%, transparent);
+  background: var(--raised);
+  box-shadow: 0 1px 2px var(--shadow);
 }
 
 /* Where anchor positioning is supported, one highlight slides to the chosen
@@ -171,8 +181,8 @@ main > section {
     bottom: anchor(bottom);
     left: anchor(left);
     border-radius: 999px;
-    background: var(--paper);
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--night) 20%, transparent);
+    background: var(--raised);
+    box-shadow: 0 1px 2px var(--shadow);
     transition:
       left 0.25s ease,
       right 0.25s ease;
@@ -314,7 +324,7 @@ main > .hero {
   translate: -50% 50%;
   border-radius: 50%;
   background: var(--sun);
-  border: 2px solid var(--sun-deep);
+  border: 2px solid var(--sun-edge);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--sun) 25%, transparent);
   animation: rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -365,7 +375,7 @@ main > .hero {
 }
 
 .rules div {
-  border-top: 3px solid var(--night);
+  border-top: 3px solid var(--rule);
   padding-top: 0.9rem;
 }
 
@@ -491,7 +501,7 @@ button:disabled {
   font-size: 0.875rem;
 }
 
-/* Months sit on white inside their tinted quarter, so small grey text stays legible. */
+/* Months sit on --paper inside their tinted quarter, so small grey text stays legible. */
 .month-card {
   padding: 0.5rem 0.5rem 0.35rem;
   background: var(--paper);
@@ -561,13 +571,13 @@ button:disabled {
 }
 
 /* The Gregorian date under a Dawn date is a quiet reference: smaller and lighter than the Dawn day.
-   #626996 is the lightest that keeps APCA Lc 75 on white (76); hatched days keep --dusk (Lc 76 on
-   the hatching's darker stripe). */
+   --faint keeps APCA Lc 75 on --paper (76 light, 77 dark); hatched days keep --dusk (Lc 76 light,
+   79 dark, on the hatching's --sky stripe). */
 .month td .g,
 .extra-day .g {
   display: block;
   font-size: 0.5625rem;
-  color: #626996;
+  color: var(--faint);
 }
 
 .month td.is-extra .g,
@@ -586,20 +596,22 @@ button:disabled {
 .extra-day.is-today,
 .swatch-today {
   background: var(--sun);
-  box-shadow: inset 0 0 0 2px var(--sun-deep);
+  box-shadow: inset 0 0 0 2px var(--sun-edge);
 }
 
 .month td.is-today,
 .extra-day.is-today {
   font-weight: 600;
+  color: var(--on-sun);
 }
 
 .month td.is-today {
   border-radius: 4px;
 }
 
-.month td.is-today .g {
-  color: var(--night);
+.month td.is-today .g,
+.extra-day.is-today .g {
+  color: var(--on-sun);
 }
 
 .month td.is-equinox {
@@ -639,11 +651,11 @@ button:disabled {
   font-size: 0.8125rem;
 }
 
-/* Same size and grey as the Gregorian numbers in the Dawn view (APCA Lc 76 on white). */
+/* Same size and grey as the Gregorian numbers in the Dawn view. */
 .month td .dcode {
   display: block;
   font-size: 0.5625rem;
-  color: #626996;
+  color: var(--faint);
 }
 
 .month td.is-extra .dcode {
@@ -651,16 +663,16 @@ button:disabled {
 }
 
 .month td.is-today .dcode {
-  color: var(--night);
+  color: var(--on-sun);
 }
 
-/* Days outside this Dawn year: no code, number in --dusk (APCA Lc 85 on white). */
+/* Days outside this Dawn year: no code, number in --dusk (APCA Lc 85 light, 77 dark, on --paper). */
 .month td.is-outside {
   color: var(--dusk);
 }
 
 .month td.is-outside.is-today {
-  color: var(--night);
+  color: var(--on-sun);
 }
 
 .outside-week {
@@ -734,7 +746,7 @@ button:disabled {
 
 .pane,
 .birthday {
-  border-top: 3px solid var(--night);
+  border-top: 3px solid var(--rule);
   padding-top: 1rem;
 }
 
@@ -774,6 +786,12 @@ select {
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
   background-size: 0.7rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23dcdfef' stroke-width='2'/%3E%3C/svg%3E");
+  }
 }
 
 input:disabled {
@@ -830,7 +848,7 @@ output {
 
 .out-error {
   display: block;
-  color: #9b2c2c;
+  color: var(--error);
 }
 
 .birth-summary {
@@ -893,7 +911,7 @@ output {
   max-width: var(--page);
   margin: clamp(4rem, 10vw, 7rem) auto 0;
   padding: 2rem var(--gutter) 3rem;
-  border-top: 3px solid var(--night);
+  border-top: 3px solid var(--rule);
   font-size: 0.875rem;
   color: var(--dusk);
 }
