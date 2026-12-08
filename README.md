@@ -110,7 +110,7 @@ The A–M pattern only holds in English. Other languages can either use the Engl
 
 ### Alternative set: the cosmic story
 
-A second candidate set names the months after the history of the universe, in chronological order, so the story itself carries the order. Each month is one distinct chapter, ending in a future awakening that matches the AGI epoch.
+A second candidate set names the months after the history of the universe, in chronological order, so the story itself carries the order. Each month is one distinct chapter, ending in a future awakening that matches the proposed epoch, the arrival of artificial general intelligence (AGI).
 
 | # | Name | Chapter |
 | --- | --- | --- |
