@@ -361,7 +361,10 @@ function renderMoon() {
 
   $('moon-title').textContent = yearName(year, state.era)
   updateYearNav('moon', Y)
-  $('moon-legend-extra').hidden = greg
+  // The hatched days this year has, if any: the leap week, or Year Day and maybe Leap Day.
+  const extraLabel = greg ? '' : model === 'week' ? (length > 364 ? 'Leap week' : '') : length === 366 ? 'Leap Day and Year Day' : 'Year Day'
+  $('moon-legend-extra').hidden = !extraLabel
+  $('moon-legend-extra-label').textContent = extraLabel
 
   const disc = (n) => {
     const classes = ['moon-day', fulls.includes(n) && 'is-full', n === TODAY && 'is-today'].filter(Boolean)
@@ -393,10 +396,12 @@ function renderMoon() {
   let rows
   if (greg) {
     rows = gregMonths.map(([first, days], i) => {
-      // "Mar 2026" on screen, "March 2026" to screen readers; phones show just "Mar".
-      const name = `<span class="visually-hidden">${fmt('monthYear', first)}</span><span aria-hidden="true">${fromDayNumber(first).year}</span>`
+      const { year: gYear, month } = fromDayNumber(first)
+      // "Mar 2026" on screen, "March 2026" to screen readers; phones show the year only on the first row and January.
+      const name = `<span class="visually-hidden">${fmt('monthYear', first)}</span><span aria-hidden="true">${gYear}</span>`
+      const cls = i === 0 || month === 1 ? 'plain has-year' : 'plain'
       // A wider gap before each Gregorian quarter.
-      return row('plain', fmt('monthShort', first), name, week(first, days, false, 31), first, days, i > 0 && fromDayNumber(first).month % 3 === 1)
+      return row(cls, fmt('monthShort', first), name, week(first, days, false, 31), first, days, i > 0 && month % 3 === 1)
     })
   } else {
     rows = MONTHS.map((name, i) => {
@@ -421,6 +426,8 @@ function renderMoon() {
     ? heads(Array.from({ length: 31 }, (_, i) => i + 1))
     : heads(WEEKDAYS.map((name) => name[0])).repeat(weekCount)
   const range = `${fmt('monthYear', from)} to ${fmt('monthYear', to)}`
+  // Phones split each row into this many equal week slots, so every month's discs match.
+  $('moon-table').style.setProperty('--weeks', greg ? 1 : weekCount)
   $('moon-table').innerHTML = `
     <caption class="visually-hidden">Full moons in ${greg ? `Gregorian months, ${range}` : yearName(year, state.era)}</caption>
     <thead><tr>

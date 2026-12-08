@@ -1141,17 +1141,29 @@ button:disabled {
     display: none;
   }
 
+  /* Every week gets an equal slot, so a 4-week month's discs match a 5-week Mindfulness. Leap Day
+     and Year Day take their days' share of a slot. */
   .moon-weeks {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks, 1), minmax(0, 1fr));
     gap: var(--spacing-2);
   }
 
   .moon-week {
-    flex: 1 1 0;
+    justify-self: start;
+    max-width: calc(100% * min(var(--days), 7) / 7);
     gap: 1px;
   }
 
-  /* Letters only: the full name stays for screen readers. */
-  .moon-table .name {
+  /* Gregorian rows name their year where it changes, under the month. */
+  .moon-table .has-year .name {
+    display: block;
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  /* Otherwise letters only: the full name stays for screen readers. */
+  .moon-table th:not(.has-year) .name {
     position: absolute;
     width: 1px;
     height: 1px;
