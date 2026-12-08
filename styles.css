@@ -569,7 +569,7 @@ button:disabled {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  gap: var(--spacing-1) var(--spacing-4);
+  gap: var(--spacing-1) var(--spacing-5);
 }
 
 .month .letter {
