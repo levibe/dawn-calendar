@@ -63,6 +63,12 @@
   --spacing-14: 69.3125rem; /* 1109px */
 
   --gutter: clamp(var(--spacing-5a), 4vw, var(--spacing-7a));
+
+  /* Corner radii: small marks and cards, then larger panels and fields. Pills and circles stay 999px and 50%. */
+  --radius-sm: var(--spacing-2); /* 4px */
+  --radius: var(--spacing-3); /* 6px */
+
+  --equinox-dot: var(--spacing-3); /* the mark on equinox days, and its key in the legend */
 }
 
 *,
@@ -304,6 +310,9 @@ main > .hero {
   /* Room under the horizon line for the label; the sun window sits on the line, so it reads this too. */
   --below-horizon: var(--spacing-6a);
   --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  /* Half the sun plus its halo. The segments' bottom padding uses it too, so the sun rises under the letters. */
+  --sun-window-height: calc(var(--sun-size) / 2 + var(--spacing-4));
+  --horizon-line: 3px;
   position: relative;
   margin: clamp(var(--spacing-6a), 5vw, var(--spacing-7a)) 0 0;
   padding-bottom: var(--below-horizon);
@@ -312,13 +321,12 @@ main > .hero {
 .segments {
   display: flex;
   gap: var(--spacing-1);
-  border-bottom: 3px solid var(--stroke);
+  border-bottom: var(--horizon-line) solid var(--stroke);
 }
 
 .segment {
   flex: 1 1 0;
-  /* The bottom padding matches the sun window's height, so the risen sun and its halo stay under the letter. */
-  padding: var(--spacing-4) 0 calc(var(--sun-size) / 2 + var(--spacing-4));
+  padding: var(--spacing-4) 0 var(--sun-window-height);
   text-align: center;
   font-family: var(--display);
   font-size: clamp(0.7rem, 1.4vw, 0.95rem);
@@ -344,9 +352,9 @@ main > .hero {
 /* The window's bottom edge is the horizon line, so the sun rises from behind it. */
 .sun-window {
   position: absolute;
-  bottom: calc(var(--below-horizon) + 3px);
+  bottom: calc(var(--below-horizon) + var(--horizon-line));
   width: calc(var(--sun-size) + var(--spacing-5));
-  height: calc(var(--sun-size) / 2 + var(--spacing-4));
+  height: var(--sun-window-height);
   translate: -50% 0;
   overflow: hidden;
   pointer-events: none;
@@ -524,13 +532,13 @@ button:disabled {
 @media (max-width: 52rem) {
   .column-months,
   .year-grid[data-show='greg'] {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--spacing-10a)), 1fr));
   }
 }
 
 .column {
   padding: var(--spacing-5) var(--spacing-4a) var(--spacing-4a);
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 
 .column h3 {
@@ -550,7 +558,7 @@ button:disabled {
 .month-card {
   padding: var(--spacing-4) var(--spacing-4) var(--spacing-3);
   background: var(--paper);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .month {
@@ -664,7 +672,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .month td.is-today,
@@ -685,10 +693,10 @@ button:disabled {
 .month td.is-equinox::after {
   content: '';
   position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 5px;
-  height: 5px;
+  top: var(--spacing-1);
+  right: var(--spacing-1);
+  width: var(--equinox-dot);
+  height: var(--equinox-dot);
   border-radius: 50%;
   background: var(--sun-deep);
 }
@@ -752,7 +760,7 @@ button:disabled {
   margin: 0;
   padding: var(--spacing-3) var(--spacing-4);
   border: 1.5px dashed var(--stroke);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   text-align: center;
 }
 
@@ -787,12 +795,12 @@ button:disabled {
   display: inline-block;
   width: var(--spacing-5);
   height: var(--spacing-5);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .swatch-equinox {
-  width: var(--spacing-3);
-  height: var(--spacing-3);
+  width: var(--equinox-dot);
+  height: var(--equinox-dot);
   border-radius: 50%;
   background: var(--sun-deep);
 }
@@ -841,7 +849,7 @@ select {
   color: var(--night);
   background-color: var(--paper);
   border: 2px solid var(--stroke);
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 0 var(--spacing-4);
 }
 
