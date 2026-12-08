@@ -21,9 +21,11 @@ export const MONTHS = [
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-// Year 0 begins at the March equinox of 2028, the expected arrival of artificial
-// general intelligence (provisional, see Open questions). Earlier years are negative.
+// Dawn Era: year 0 begins at the March equinox of 2028, a provisional stand-in for the arrival of
+// artificial general intelligence (see Open questions). Earlier years are negative.
 export const EPOCH_YEAR = 2028
+// Human Era: the Gregorian year a Dawn year begins in, plus 10,000.
+const HUMAN_ERA_OFFSET = 10_000
 
 // Range the equinox algorithm and ΔT model below are trusted for.
 export const MIN_YEAR = 1800
@@ -161,21 +163,26 @@ export function equinoxDay(year) {
   return hour < 12 ? day : day + 1
 }
 
+// Two models share the 13 four-week months and differ only in how they absorb the extra days:
+// 'week' (continuous week) starts each year on the Monday nearest the equinox day and adds a leap week;
+// 'equinox' (equinox aligned) starts each year on the equinox day and adds Year Day and Leap Day outside the week.
+export const MODELS = ['week', 'equinox']
+
 /** First day of the Dawn year that begins in Gregorian `year`. */
-export function newYear(year, phase = 1) {
+export function newYear(year, model = 'week') {
   const e = equinoxDay(year)
-  if (phase === 2) return e
+  if (model === 'equinox') return e
   const w = weekday(e)
   return w <= 3 ? e - w : e + (7 - w) // the Monday nearest the equinox day
 }
 
-export function yearLength(year, phase = 1) {
-  return newYear(year + 1, phase) - newYear(year, phase)
+export function yearLength(year, model = 'week') {
+  return newYear(year + 1, model) - newYear(year, model)
 }
 
-/** Phase 1 years with a leap week (371 days); Phase 2 years with a Leap Day (366 days). */
-export function isLongYear(year, phase = 1) {
-  return yearLength(year, phase) > (phase === 2 ? 365 : 364)
+/** Continuous-week years with a leap week (371 days); equinox-aligned years with a Leap Day (366 days). */
+export function isLongYear(year, model = 'week') {
+  return yearLength(year, model) > (model === 'equinox' ? 365 : 364)
 }
 
 export const dawnYear = (gregorianStartYear) => gregorianStartYear - EPOCH_YEAR
@@ -188,30 +195,30 @@ export const LAST_START_YEAR = MAX_YEAR - 1
 export const FIRST_YEAR = dawnYear(FIRST_START_YEAR)
 export const LAST_YEAR = dawnYear(LAST_START_YEAR)
 
-/** Days in a month: 28, except Phase 1's Mindfulness, which is 35 in a leap-week year. */
-export function monthLength(startYear, month, phase = 1) {
-  return month === 13 && phase === 1 ? yearLength(startYear, 1) - 12 * 28 : 28
+/** Days in a month: 28, except the continuous-week model's Mindfulness, which is 35 in a leap-week year. */
+export function monthLength(startYear, month, model = 'week') {
+  return month === 13 && model === 'week' ? yearLength(startYear, 'week') - 12 * 28 : 28
 }
 
-/** First and last day numbers of the covered years. Phase 2 years start on a different day. */
-export function dayRange(phase = 1) {
-  return [newYear(FIRST_START_YEAR, phase), newYear(LAST_START_YEAR + 1, phase) - 1]
+/** First and last day numbers of the covered years. The two models start years on different days. */
+export function dayRange(model = 'week') {
+  return [newYear(FIRST_START_YEAR, model), newYear(LAST_START_YEAR + 1, model) - 1]
 }
 
 /**
  * Convert a day number to a Dawn date.
  *
- * `month` and `day` are null on Phase 2's Year Day and Leap Day, which belong
+ * `month` and `day` are null on the equinox-aligned model's Year Day and Leap Day, which belong
  * to no month and no week; `special` names them instead.
  */
-export function toDawn(n, phase = 1) {
+export function toDawn(n, model = 'week') {
   const { year: gy } = fromDayNumber(n)
-  const startYear = n >= newYear(gy, phase) ? gy : gy - 1
-  const index = n - newYear(startYear, phase)
-  const length = yearLength(startYear, phase)
+  const startYear = n >= newYear(gy, model) ? gy : gy - 1
+  const index = n - newYear(startYear, model)
+  const length = yearLength(startYear, model)
   const base = { startYear, year: dawnYear(startYear), dayOfYear: index + 1 }
 
-  if (phase === 2 && index >= 364) {
+  if (model === 'equinox' && index >= 364) {
     const special = length === 366 && index === 364 ? 'leap-day' : 'year-day'
     return { ...base, month: null, day: null, special, weekday: null }
   }
@@ -224,18 +231,18 @@ export function toDawn(n, phase = 1) {
 /**
  * Convert a Dawn date to a day number, or null if that date does not exist
  * that year (Mindfulness 29–35 outside leap-week years, Leap Day outside long years).
- * For Phase 2's extra days pass month 'leap-day' or 'year-day' and no day.
+ * For the equinox-aligned model's extra days pass month 'leap-day' or 'year-day' and no day.
  */
-export function fromDawn(year, month, day, phase = 1) {
+export function fromDawn(year, month, day, model = 'week') {
   const startYear = year + EPOCH_YEAR
-  const start = newYear(startYear, phase)
-  const length = yearLength(startYear, phase)
-  if (phase === 2 && (month === 'leap-day' || month === 'year-day')) {
+  const start = newYear(startYear, model)
+  const length = yearLength(startYear, model)
+  if (model === 'equinox' && (month === 'leap-day' || month === 'year-day')) {
     if (month === 'leap-day') return length === 366 ? start + 364 : null
     return start + length - 1
   }
   if (!Number.isInteger(month) || month < 1 || month > 13 || !Number.isInteger(day) || day < 1) return null
-  if (day > monthLength(startYear, month, phase)) return null
+  if (day > monthLength(startYear, month, model)) return null
   return start + (month - 1) * 28 + day - 1
 }
 
@@ -247,16 +254,37 @@ export function code(dawn) {
 }
 
 /**
- * Years display as signed numbers with a true minus sign: "−19", "0", "3".
- * (Spoken or written out, −19 is also 19 PD and 3 is 3 DE; see the FAQ.)
+ * Ways to number a Dawn year: the Dawn Era counts from the epoch, and the Human Era adds 10,000 to
+ * the Gregorian year the Dawn year begins in. (There is no Common Era option: a Dawn year spans two
+ * Gregorian years, so no single Gregorian number names it.)
  */
-export function formatYear(year) {
+export const ERAS = ['dawn', 'human']
+
+/** A Dawn year (Dawn Era number) as its number in `era`: −2 is 12026 in the Human Era. */
+export function eraYear(year, era = 'dawn') {
+  if (era === 'human') return year + EPOCH_YEAR + HUMAN_ERA_OFFSET
+  return year
+}
+
+/** The inverse of eraYear: a year number in `era` as a Dawn Era year. */
+export function fromEraYear(n, era = 'dawn') {
+  if (era === 'human') return n - EPOCH_YEAR - HUMAN_ERA_OFFSET
+  return n
+}
+
+/**
+ * A year as written in `era`. Dawn Era years are signed numbers with a true minus sign ("−19", "0",
+ * "3"; spoken or written out, −19 is also 19 PD and 3 is 3 DE, see the FAQ). Human Era years carry
+ * their label: "12026 HE".
+ */
+export function formatYear(year, era = 'dawn') {
+  if (era === 'human') return `${eraYear(year, era)} HE`
   return year < 0 ? `−${-year}` : String(year)
 }
 
-/** "Year −2" */
-export function yearName(year) {
-  return `Year ${formatYear(year)}`
+/** "Year −2" or "12026 HE" */
+export function yearName(year, era = 'dawn') {
+  return era === 'dawn' ? `Year ${formatYear(year)}` : formatYear(year, era)
 }
 
 /** "Justice 7", "Year Day" or "Leap Day" */
@@ -266,12 +294,12 @@ export function dayName(dawn) {
   return `${MONTHS[dawn.month - 1]} ${dawn.day}`
 }
 
-/** "Justice 7, Year −2" */
-export function longName(dawn) {
-  return `${dayName(dawn)}, ${yearName(dawn.year)}`
+/** "Justice 7, Year −2" or "Justice 7, 12026 HE" */
+export function longName(dawn, era = 'dawn') {
+  return `${dayName(dawn)}, ${yearName(dawn.year, era)}`
 }
 
-/** Mindfulness 29 to 35, the leap week of a Phase 1 long year. */
+/** Mindfulness 29 to 35, the leap week of a continuous-week long year. */
 export function isLeapWeek(dawn) {
   return dawn.month === 13 && dawn.day > 28
 }

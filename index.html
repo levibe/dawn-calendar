@@ -35,22 +35,42 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=33" />
+    <link rel="stylesheet" href="styles.css?v=36" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=33" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=36" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=33" />
-    <script type="module" src="js/app.js?v=33"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=36" />
+    <script type="module" src="js/app.js?v=36"></script>
   </head>
   <body>
     <header class="masthead">
       <a class="wordmark" href="#top">The Dawn Calendar</a>
-      <fieldset class="switch phase-switch">
-        <legend class="visually-hidden">Show dates in</legend>
-        <label><input type="radio" name="phase" value="1" checked /> Phase 1 <span>Transitional</span></label>
-        <label><input type="radio" name="phase" value="2" /> Phase 2 <span>Standard</span></label>
-      </fieldset>
-      <a class="proposal-link" href="https://github.com/levibe/dawn-calendar#readme">Read the proposal</a>
+      <!-- On phones the switches fold into a popover behind the Settings button. -->
+      <button type="button" class="settings-button" popovertarget="masthead-controls" aria-label="Settings">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 11.5h12" /><circle cx="5.5" cy="4.5" r="1.75" /><circle cx="10.5" cy="11.5" r="1.75" /></svg>
+      </button>
+      <div class="masthead-controls" id="masthead-controls" popover>
+        <!-- Each switch's visible label repeats its legend, which names the group for screen readers. -->
+        <div class="control">
+          <span class="control-label" aria-hidden="true">Model</span>
+          <fieldset class="switch model-switch">
+            <legend class="visually-hidden">Calendar model</legend>
+            <label><input type="radio" name="model" value="week" checked /> Continuous week</label>
+            <label><input type="radio" name="model" value="equinox" /> Equinox aligned</label>
+          </fieldset>
+        </div>
+        <div class="control">
+          <span class="control-label" aria-hidden="true">Era</span>
+          <fieldset class="switch">
+            <legend class="visually-hidden">Era for year numbers</legend>
+            <label><input type="radio" name="era" value="dawn" checked /> Dawn</label>
+            <label><input type="radio" name="era" value="human" /> Human</label>
+          </fieldset>
+        </div>
+      </div>
+      <a class="proposal-link" href="https://github.com/levibe/dawn-calendar#readme"
+        ><span class="long-label">Read the proposal</span><span class="short-label">Proposal</span></a
+      >
     </header>
 
     <main id="top">
@@ -63,7 +83,8 @@
             <p class="today-long" id="today-long"></p>
             <p class="today-greg" id="today-greg"></p>
             <p class="today-note" id="today-note"></p>
-            <p class="today-note" id="phase-note" hidden></p>
+            <p class="today-note" id="era-note"></p>
+            <p class="today-note" id="model-note" hidden></p>
           </div>
         </div>
         <div class="horizon" id="horizon" aria-hidden="true"></div>
@@ -76,8 +97,14 @@
 
       <section class="why" aria-labelledby="why-heading">
         <h2 id="why-heading">Why change the calendar</h2>
+        <p class="why-intro">
+          A calendar does more than measure time. It shapes how we plan, celebrate, remember and begin again. Most
+          reform proposals fix only the practical side; the Dawn Calendar also ties the year to the planet and to the
+          values people share.
+        </p>
         <div class="problems">
           <div>
+            <p class="dimension">Practical</p>
             <h3>Planning is needlessly irregular</h3>
             <p>
               Gregorian months run 28 to 31 days, weekdays shift every year, and quarters differ in length. Every
@@ -86,6 +113,7 @@
             </p>
           </div>
           <div>
+            <p class="dimension">Planetary</p>
             <h3>The year starts at no moment in the sky</h3>
             <p>
               January 1 falls about ten days after the December solstice and marks nothing astronomical; it became New
@@ -95,11 +123,12 @@
             </p>
           </div>
           <div>
+            <p class="dimension">Humanistic</p>
             <h3>The names belong to one empire</h3>
             <p>
               Gregorian months honour Roman gods (Janus, Mars, Juno) and rulers (Julius, Augustus), and others are
               mislabelled numbers: September is the 9th month, not the 7th. A calendar meant for everyone should carry
-              names everyone can share.
+              names inspired by values that recur across many cultural and philosophical traditions.
             </p>
           </div>
         </div>
@@ -122,8 +151,8 @@
           <div>
             <dt>The year starts at the March equinox</dt>
             <dd>
-              The equinox is when the Sun crosses the equator and day and night are nearly equal everywhere on Earth. A
-              single rule turns it into a date: if the equinox falls before noon East Africa Time (UTC+3), that date is
+              The March equinox is the moment the Sun crosses the celestial equator heading north; around then, day and
+              night are roughly equal across much of Earth. A single rule turns it into a date: if the equinox falls before noon East Africa Time (UTC+3), that date is
               the equinox day; otherwise it is the next date.
             </dd>
             <dd class="payoff">
@@ -137,42 +166,45 @@
               are provisional.
             </dd>
             <dd class="payoff">
-              No gods, rulers or nations: names anyone can share, with a letter that tells you where you are in the year.
+              No gods, rulers or nations: names inspired by values that recur across many cultural and philosophical
+              traditions, each with a letter that tells you where you are in the year.
             </dd>
           </div>
           <div>
-            <dt>Four equal quarters, then a rest month</dt>
+            <dt>Four quarters and a month of renewal</dt>
             <dd>
-              Months 1 to 12 form four identical 12-week quarters. Month 13, Mindfulness, is set aside for year-end close
-              and rest.
+              Months 1 to 12 form four identical 12-week quarters. Month 13, Mindfulness, is a time for completion,
+              reflection and preparation: year-end close, rest and planning for the year ahead.
             </dd>
             <dd class="payoff">
-              Quarters compare directly, and year-end wrap-up, next-year planning and time off get a month of their own instead of competing
-              with December holidays.
+              Quarters compare directly, and the year gets a rhythm: four cycles of activity, then a month of renewal
+              instead of a year-end crammed in among December holidays.
             </dd>
           </div>
           <div>
-            <dt>Adopted in two phases</dt>
+            <dt>Designed for gradual adoption</dt>
             <dd>
-              In Phase 1, the transitional phase, the calendar runs alongside the Gregorian calendar. New Year is the
-              Monday nearest the equinox day, and a leap week every 5 or 6 years keeps it in step. In Phase 2, the
-              standard phase, once widely adopted, the year starts on the equinox day itself, and Year Day and Leap Day
-              sit outside the week.
+              In the continuous-week model, the calendar runs alongside the Gregorian calendar without breaking the
+              shared seven-day week. New Year is the Monday nearest the equinox day, and a leap week every 5 or 6 years
+              keeps it in step. An alternative, equinox-aligned model starts each year on the equinox day itself, with
+              Year Day and Leap Day outside the week.
             </dd>
             <dd class="payoff">
-              You can start using it today without breaking the week everyone else relies on. The bigger change waits
-              until the world is ready.
+              You can start using it today, and the continuous week can stay the standard for good. Switch models at
+              the top of the page to compare them.
             </dd>
           </div>
           <div>
-            <dt>Years count from 2028</dt>
+            <dt>Year numbering is open</dt>
             <dd>
-              Year 0 provisionally begins at the March equinox of 2028. Earlier years count back as negative
-              numbers, so this year is <span id="this-year">−2</span>.
+              The structure works with any year count. A Dawn Era would count from a transformative moment in human
+              history, such as the arrival of artificial general intelligence; for now, its year 0 provisionally begins
+              at the March equinox of 2028, so this year is <span id="this-year">−2</span>. The Human Era adds 10,000 to
+              the Gregorian year instead, so this year is <span id="this-year-he">12026 HE</span>.
             </dd>
             <dd class="payoff">
-              Year 0 marks the expected arrival of artificial general intelligence: the first light of the new era for
-              intelligence the calendar is named for.
+              The name Dawn stands for beginnings and renewal, whatever the years count from. Switch between Dawn and Human
+              Era years at the top of the page.
             </dd>
           </div>
         </dl>
@@ -225,7 +257,7 @@
                 <input type="number" id="dawn-day" min="1" max="35" inputmode="numeric" />
               </div>
               <div>
-                <label for="dawn-year">Year</label>
+                <label for="dawn-year">Year<span id="year-era"></span></label>
                 <input type="number" id="dawn-year" />
               </div>
             </div>
@@ -254,7 +286,7 @@
             Many times. Moses Cotsworth's International Fixed Calendar, 13 months of 28 days, was used inside Kodak
             from 1928 to 1989, and the equinox New Year and noon rule come from the Solar Hijri calendar, Iran's civil
             calendar today. Fixed calendars stalled as world standards because they broke the week. What's new here is
-            the combination, and Phase 1: the calendar can be used now without breaking the week.
+            the combination, and the continuous-week model: the calendar can be used now without breaking the week.
             <a href="https://github.com/levibe/dawn-calendar#prior-art">See the prior art.</a>
           </p>
         </details>
@@ -263,17 +295,17 @@
           <p>
             Probably not quickly. New calendars tend to arrive with turning points: the French Republican calendar came
             with a revolution, and the Islamic calendar's year count was set about 16 years after the Hijra it starts
-            from. The Dawn Calendar is meant to mark such a turning point, a new dawn: the arrival of artificial general
+            from. The Dawn Calendar could mark such a turning point, a new dawn: the arrival of artificial general
             intelligence, overcoming the polycrisis (climate, political and social crises at once), a new economic
-            system, or all of the above. Support would likely grow slowly, as more people recognize that humanity has
-            passed through a rite of passage.
+            system, or all of the above. It doesn't have to wait for one, though: the continuous-week model works
+            alongside the Gregorian calendar, so support can grow slowly, as more people find it useful.
           </p>
         </details>
         <details>
           <summary>What happens to holidays like Christmas?</summary>
           <p>
-            They keep the calendars they follow now. Christmas stays on December 25, which in Phase 1 lands on a Dawn
-            date that shifts by up to a week from year to year, and Easter, Ramadan, Diwali and Lunar New Year keep
+            They keep the calendars they follow now. Christmas stays on December 25, which in the continuous-week model
+            lands on a Dawn date that shifts by up to a week from year to year, and Easter, Ramadan, Diwali and Lunar New Year keep
             following their religious and lunar calendars. A holiday set on a Dawn date falls on the same weekday every
             year: put it on a Monday and it always makes a long weekend, but one that lands mid-week stays mid-week.
           </p>
@@ -282,9 +314,24 @@
           <summary>How do monthly bills work with 13 months?</summary>
           <p>
             Rent, salaries and subscriptions priced per month become 13 smaller payments a year, or stay on Gregorian
-            months while both calendars run. In Phase 1, Mindfulness runs 35 days in leap-week years, so contracts need
-            a rule for that longer month. In return, all the other months are exactly 4 weeks with 20 weekdays, so a
-            month's pay always covers the same number of working days.
+            months while both calendars run. In leap-week years Mindfulness runs 35 days, so contracts need a rule for
+            that longer month. In return, all the other months are exactly 4 weeks with 20 weekdays, so a month's pay
+            always covers the same number of working days.
+          </p>
+        </details>
+        <details>
+          <summary>Are they really quarters?</summary>
+          <p>
+            Strictly, they're quarters of the 48 weeks before Mindfulness: four 12-week quarters, then a 4-week close
+            (5 weeks in leap-week years). The civil calendar doesn't dictate how anyone reports, though. Organizations
+            can keep four 12-week quarters plus an annual close (12-12-12-12-4 weeks), which lines quarters up with
+            months; use traditional 13-week fiscal quarters, which are equal but cut across months; or report 13
+            identical four-week periods.
+          </p>
+          <p>
+            On the calendar, the leap week is Mindfulness 29 to 35. In the books it can be a 7-day period of its own
+            or part of the year-end close, so monthly periods stay four weeks and compare directly. Annual figures
+            include every day, and year-over-year comparisons note the extra week, as retailers do in 53-week years.
           </p>
         </details>
         <details>
@@ -308,64 +355,75 @@
           </p>
         </details>
         <details>
-          <summary>Why not start every year exactly on the equinox right away?</summary>
+          <summary>Why not start exactly on the equinox?</summary>
           <p>
-            Thirteen 4-week months make 364 days, about 1¼ days short of a solar year. Starting exactly on the equinox
-            every year means adding days that belong to no week, and while only some people use the calendar, its
-            Mondays would drift away from everyone else's. So Phase 1 keeps the real week: New Year is the Monday within
-            3 days of the equinox day, and a whole leap week makes up the difference every 5 or 6 years.
+            Thirteen 4-week months make 364 days, about 1¼ days short of a solar year, and no calendar can then have all
+            three of an unbroken seven-day week, a year that starts on the equinox day, and a permanent weekday for
+            every date. Each model gives up one.
+          </p>
+          <p>
+            The continuous-week model keeps the unbroken week and fixed weekdays: New Year is the Monday within 3 days
+            of the equinox day, and a whole leap week makes up the difference every 5 or 6 years. The equinox-aligned
+            model keeps fixed weekdays and the exact equinox day, adding Year Day and Leap Day outside the week. Both
+            stay in step with the solar year over the long run.
           </p>
         </details>
         <details>
           <summary>Why a leap week?</summary>
           <p>
-            It keeps the days of the Dawn week, Monday to Sunday, in step with the Gregorian week during the
-            transitional phase. A 364-day year is exactly 52 weeks, so each date falls on the same weekday every year. A
+            It keeps the days of the Dawn week, Monday to Sunday, in step with the Gregorian week. A 364-day year is exactly 52 weeks, so each date falls on the same weekday every year. A
             single leap day would either move every date to a different weekday or pull the Dawn week out of line with
             the Gregorian one. A whole week keeps both: every date stays on its weekday, and a Dawn Monday is always a
             Gregorian Monday. It goes at the end of Mindfulness, the rest month, so the 12 working months never change
             length. Business already works this way: ISO week-numbering years and retail calendars add a 53rd week every
-            5 or 6 years. In the standard phase there's no other week to keep in step with, so Year Day and Leap Day
-            replace the leap week: they sit outside the week, and each year starts on the equinox day itself.
+            5 or 6 years. The equinox-aligned model replaces the leap week with Year Day and Leap Day: they sit outside
+            the week, and each year starts on the equinox day itself.
           </p>
         </details>
         <details>
           <summary>Does the seven-day week change?</summary>
           <p>
-            Not in Phase 1: a Monday in this calendar is a Monday everywhere. In Phase 2, Year Day and Leap Day sit
-            outside the week, so the traditional seven-day cycle shifts. Religious objections to that stalled
-            fixed-calendar reform at the League of Nations in the 1930s and the United Nations in 1955, so Phase 2 needs
-            broad acceptance or a decision to keep the leap week.
+            Not in the continuous-week model: a Monday in this calendar is a Monday everywhere. In the equinox-aligned
+            model, Year Day and Leap Day sit outside the week, so the traditional seven-day cycle shifts. Religious
+            objections to that stalled fixed-calendar reform at the League of Nations in the 1930s and the United
+            Nations in 1955, which is why the continuous week is the default and can remain the standard for good.
           </p>
         </details>
         <details>
           <summary>What happens to dates in the leap week?</summary>
           <p>
-            Mindfulness 29 to 35 exist only in Phase 1 leap-week years, and Leap Day only in Phase 2 long years, so
+            Mindfulness 29 to 35 exist only in leap-week years, and Leap Day only in equinox-aligned long years, so
             anniversaries on those days come round every 4 to 6 years, as February 29 does today.
           </p>
         </details>
         <details>
           <summary>Why East Africa Time?</summary>
           <p>
-            East Africa ties the calendar to the planet and the species rather than to one empire or culture. The
-            equator crosses Kenya, so the reference favours neither the northern nor the southern hemisphere, and every
-            human lineage traces back to Africa, where East Africa holds some of the oldest evidence of our origins. The
-            choice is symbolic: the rule itself uses only the region's time zone, UTC+3. Iran's Solar Hijri calendar
-            uses the same noon rule with its own meridian.
+            A global calendar needs one shared reference for turning an astronomical instant into a date. East Africa
+            is a meaningful one: it spans the equator and holds some of the most important evidence of early human
+            evolution, so the reference points to our shared origins rather than to one empire or culture.
+          </p>
+          <p>
+            The calendar uses East Africa Time, the fixed offset UTC+3, for compatibility with existing timekeeping. It
+            decides only the date of the equinox and changes nothing about local time anywhere. A wider reform could
+            revisit the reference meridian itself, for example anchoring it at Lake Turkana, one of the richest sites of
+            early human fossils. Iran's Solar Hijri calendar uses the same noon rule with its own meridian.
           </p>
         </details>
-        <details>
-          <summary>Why is year 0 in 2028?</summary>
+        <details id="years-faq">
+          <summary>How are years numbered?</summary>
           <p>
-            Year 0 marks the expected arrival of artificial general intelligence (AGI): AI that matches people across
-            almost every kind of thinking work. It is the first light of the new era for intelligence that the
-            calendar's name refers to.
+            The epoch is an open question. One option is a Dawn Era marking a transformative moment in human history,
+            such as the arrival of artificial general intelligence (AGI): AI that matches people across almost every
+            kind of thinking work. The significance and timing of such a transition may only be clear in hindsight, so
+            the epoch would be fixed once there is enough historical perspective. For now, year 0 provisionally begins
+            at the March equinox of 2028, at the early end of current AGI forecasts and beside Ray Kurzweil's long-held
+            2029. Its equinox day is also a Monday, so both models agree on that New Year.
           </p>
           <p>
-            2028 sits at the early end of current forecasts, beside Ray Kurzweil's long-held 2029. Its March equinox
-            day is also a Monday, so both phases of the calendar agree on that New Year. The epoch is provisional and
-            can move with the evidence.
+            Another option is the Human Era, or Holocene Era, which adds 10,000 to the Gregorian year a Dawn year begins
+            in, placing the present within some twelve thousand years of farming and settled life. The calendar's
+            structure is the same either way; switch between them at the top of the page.
           </p>
         </details>
         <details>
@@ -373,7 +431,7 @@
           <p>
             They are proposed labels for writing a Dawn year without a minus sign, like BC and AD. Years from 0 on are
             DE, for Dawn Era: 3 is 3 DE. Earlier years are PD, for Pre-Dawn, counted back: −2 is 2 PD. The epoch and
-            the labels are both open questions in the proposal.
+            the labels are both open questions in the proposal. The Human Era writes years with HE instead: 12026 HE.
           </p>
         </details>
       </section>
