@@ -8,6 +8,7 @@
   --dusk: light-dark(#4b5383, #cdd1ef); /* secondary text */
   --faint: light-dark(#626996, #cdd1ef); /* tiny reference numbers on --paper */
   --rule: light-dark(#7a7e92, #717697); /* thick section rules: dividers, so quieter than any control */
+  --stroke: light-dark(#1b2140, #9aa0c5); /* control borders and the horizon line; dimmer than text in dark, APCA Lc 51 */
   --sky: light-dark(#eef0f7, #12152b); /* page */
   --paper: light-dark(#ffffff, #1c2140); /* cards and fields */
   --raised: light-dark(#ffffff, #2c3258); /* the switch's chosen option */
@@ -268,6 +269,8 @@ main > .hero {
   font-family: var(--display);
   font-weight: 700;
   font-size: clamp(7rem, 24vw, 17rem);
+  /* A glyph this big glares at full text white in dark; Lc 69 is plenty at this size. */
+  color: light-dark(var(--night), color-mix(in srgb, var(--night) 85%, var(--sky)));
   line-height: 0.8;
   letter-spacing: -0.04em;
 }
@@ -307,7 +310,7 @@ main > .hero {
 .segments {
   display: flex;
   gap: var(--spacing-1);
-  border-bottom: 3px solid var(--night);
+  border-bottom: 3px solid var(--stroke);
 }
 
 .segment {
@@ -332,7 +335,7 @@ main > .hero {
 
 .segment.is-current {
   font-weight: 700;
-  box-shadow: inset 0 -4px 0 var(--night);
+  box-shadow: inset 0 -4px 0 var(--stroke);
 }
 
 /* The window's bottom edge is the horizon line, so the sun rises from behind it. */
@@ -462,7 +465,7 @@ button {
   width: var(--spacing-7);
   height: var(--spacing-7);
   padding: 0;
-  border: 2px solid var(--night);
+  border: 2px solid var(--stroke);
   border-radius: 50%;
   background: var(--paper);
 }
@@ -728,7 +731,7 @@ button:disabled {
 .extra-day {
   margin: 0;
   padding: var(--spacing-3) var(--spacing-4);
-  border: 1.5px dashed var(--night);
+  border: 1.5px dashed var(--stroke);
   border-radius: 4px;
   text-align: center;
 }
@@ -775,7 +778,7 @@ button:disabled {
 }
 
 .swatch-extra {
-  border: 1.5px dashed var(--night);
+  border: 1.5px dashed var(--stroke);
 }
 
 /* ------------------------------------------------------------------ */
@@ -817,7 +820,7 @@ select {
   line-height: 1.2;
   color: var(--night);
   background-color: var(--paper);
-  border: 2px solid var(--night);
+  border: 2px solid var(--stroke);
   border-radius: 6px;
   padding: 0 var(--spacing-4);
 }
