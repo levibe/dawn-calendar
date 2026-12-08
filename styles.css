@@ -32,8 +32,8 @@
   --hatch: repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--sky) 4px 8px);
   --page: 76rem;
   /* Spacing: the golden-ratio scale from the Momentum extension (also in selfstudy and Momentum's
-     admin site). Full steps grow ×1.618; an "a" step is the minor step above its full step (×1.382).
-     Values in rem, px at a 16px root in comments. */
+     admin site). Steps up to 100px are hand-tuned; above that each grows ×1.618. An "a" step is the
+     minor step above its full step (×1.382). Values in rem, px at a 16px root in comments. */
   --spacing-0: 0rem;
   --spacing-1: 0.125rem; /* 2px */
   --spacing-2: 0.25rem; /* 4px */
@@ -296,9 +296,11 @@ main > .hero {
 }
 
 .horizon {
+  /* Room under the horizon line for the label; the sun window sits on the line, so it reads this too. */
+  --below-horizon: var(--spacing-6a);
   position: relative;
   margin: clamp(var(--spacing-6a), 5vw, var(--spacing-7a)) 0 0;
-  padding-bottom: var(--spacing-6);
+  padding-bottom: var(--below-horizon);
 }
 
 .segments {
@@ -336,7 +338,7 @@ main > .hero {
 .sun-window {
   --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
   position: absolute;
-  bottom: calc(var(--spacing-6) + 3px);
+  bottom: calc(var(--below-horizon) + 3px);
   width: calc(var(--sun-size) + var(--spacing-5));
   height: calc(var(--sun-size) / 2 + var(--spacing-4));
   translate: -50% 0;
