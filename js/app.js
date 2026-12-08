@@ -103,13 +103,18 @@ function renderHero() {
       : `The ${ordinal(d.day)} of every month is always a ${WEEKDAYS[d.weekday]}.`
 
   // Phase 2 moves New Year to the equinox day, so say why today's date and weekday changed.
+  // Phases that start a year together can still part at its end: Phase 2's Year Day or Leap Day can fall
+  // after Phase 1 has begun its next year, so compare today's dates, not just the New Years.
   const ny1 = newYear(d.startYear, 1)
   const ny2 = newYear(d.startYear, 2)
+  const p1 = toDawn(TODAY, 1)
   $('phase-note').hidden = state.phase !== 2
   $('phase-note').textContent =
-    ny1 === ny2
+    p1.year === d.year && code(p1) === code(d)
       ? `Both phases start this year on ${fmt('weekdayMonthDay', ny2)}, so the dates match.`
-      : `In Phase 2 the year starts on the equinox day, ${fmt('weekdayMonthDay', ny2)}, instead of the nearest Monday, ${fmt('monthDay', ny1)}, so today is ${code(d)} rather than ${code(toDawn(TODAY, 1))}, and the Dawn week runs on its own.`
+      : ny1 === ny2
+        ? `Both phases start this year on ${fmt('weekdayMonthDay', ny2)}, but Phase 1 is already in its next year, so today is ${code(d)} rather than ${code(p1)}.`
+        : `In Phase 2 the year starts on the equinox day, ${fmt('weekdayMonthDay', ny2)}, instead of the nearest Monday, ${fmt('monthDay', ny1)}, so today is ${code(d)} rather than ${code(p1)}, and the Dawn week runs on its own.`
 
   // Horizon: 13 equal months, the sun at today's position.
   const length = yearLength(d.startYear, state.phase)
