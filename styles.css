@@ -295,6 +295,12 @@ main > .hero {
   line-height: 1.25;
 }
 
+/* The display face's narrow space runs "Year −2" together; the small year nav needs more (below). */
+.today-long,
+.out-long {
+  word-spacing: 0.12em;
+}
+
 .today-greg {
   color: var(--dusk);
 }
@@ -456,7 +462,6 @@ main > .hero {
   text-align: center;
   font-family: var(--display);
   font-weight: 500;
-  /* The display face's narrow space let "Year −2" read as "Year-2". */
   word-spacing: 0.25em;
 }
 
@@ -616,12 +621,15 @@ button:disabled {
 }
 
 .month td .d,
+.month td .gday,
 .extra-day .d {
   display: block;
   font-size: 0.8125rem;
 }
 
+/* The other calendar's date under each day: Gregorian in the Dawn view, the Dawn code in the Gregorian view. */
 .month td .g,
+.month td .dcode,
 .extra-day .g {
   display: block;
   margin-top: var(--spacing-1);
@@ -631,6 +639,7 @@ button:disabled {
 
 /* Hatched days keep --dusk so the small date stays legible over the stripes. */
 .month td.is-extra .g,
+.month td.is-extra .dcode,
 .extra-day .g {
   color: var(--dusk);
 }
@@ -677,6 +686,7 @@ button:disabled {
 }
 
 .month td.is-today .g,
+.month td.is-today .dcode,
 .extra-day.is-today .g {
   color: var(--on-sun);
 }
@@ -711,27 +721,6 @@ button:disabled {
   padding-bottom: var(--spacing-4);
   font-family: var(--display);
   font-weight: 600;
-}
-
-.month td .gday {
-  display: block;
-  font-size: 0.8125rem;
-}
-
-/* Same size and grey as the Gregorian numbers in the Dawn view. */
-.month td .dcode {
-  display: block;
-  margin-top: var(--spacing-1);
-  font-size: 0.5625rem;
-  color: var(--faint);
-}
-
-.month td.is-extra .dcode {
-  color: var(--dusk);
-}
-
-.month td.is-today .dcode {
-  color: var(--on-sun);
 }
 
 /* Days outside this Dawn year: no code. */
