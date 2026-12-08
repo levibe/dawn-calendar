@@ -19,12 +19,12 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=20" />
+    <link rel="stylesheet" href="styles.css?v=21" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=20" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=21" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=20" />
-    <script type="module" src="js/app.js?v=20"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=21" />
+    <script type="module" src="js/app.js?v=21"></script>
   </head>
   <body>
     <header class="masthead">

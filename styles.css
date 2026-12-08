@@ -302,6 +302,7 @@ main > .hero {
 .horizon {
   /* Room under the horizon line for the label; the sun window sits on the line, so it reads this too. */
   --below-horizon: var(--spacing-6a);
+  --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
   position: relative;
   margin: clamp(var(--spacing-6a), 5vw, var(--spacing-7a)) 0 0;
   padding-bottom: var(--below-horizon);
@@ -315,7 +316,8 @@ main > .hero {
 
 .segment {
   flex: 1 1 0;
-  padding: var(--spacing-4) 0 var(--spacing-3);
+  /* The bottom padding matches the sun window's height, so the risen sun and its halo stay under the letter. */
+  padding: var(--spacing-4) 0 calc(var(--sun-size) / 2 + var(--spacing-4));
   text-align: center;
   font-family: var(--display);
   font-size: clamp(0.7rem, 1.4vw, 0.95rem);
@@ -340,7 +342,6 @@ main > .hero {
 
 /* The window's bottom edge is the horizon line, so the sun rises from behind it. */
 .sun-window {
-  --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
   position: absolute;
   bottom: calc(var(--below-horizon) + 3px);
   width: calc(var(--sun-size) + var(--spacing-5));
