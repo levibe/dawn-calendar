@@ -132,6 +132,7 @@ main > section {
 
 .switch label {
   position: relative;
+  margin: 0; /* the form's label rule adds a bottom margin */
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
   font-size: 0.875rem;
@@ -151,6 +152,43 @@ main > section {
 .switch label:has(input:checked) {
   background: var(--paper);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--night) 20%, transparent);
+}
+
+/* Where anchor positioning is supported, one highlight slides to the chosen
+   label. A switch's labels sit inside its containing block, so each switch
+   anchors only to its own. */
+@supports (anchor-name: --a) {
+  .switch {
+    position: relative;
+  }
+
+  .switch::before {
+    content: '';
+    position: absolute;
+    position-anchor: --switch-choice;
+    top: anchor(top);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--night) 20%, transparent);
+    transition:
+      left 0.25s ease,
+      right 0.25s ease;
+  }
+
+  .switch label:has(input:checked) {
+    anchor-name: --switch-choice;
+    background: none;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch::before {
+      transition: none;
+    }
+  }
 }
 
 .switch label:has(input:focus-visible) {
