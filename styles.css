@@ -7,9 +7,9 @@
 
   --night: light-dark(#1b2140, #dcdfef); /* text; off-white in dark so it doesn't glare */
   --dusk: light-dark(#4b5383, #cdd1ef); /* secondary text */
-  --faint: light-dark(#767ca1, #b6b9cc); /* the other calendar's date under each day: a quiet reference, APCA Lc 68 light, 62 dark on --paper */
-  --rule: light-dark(#7a7e92, #717697); /* thick section rules: dividers, so quieter than any control */
-  --stroke: light-dark(#1b2140, #9aa0c5); /* control borders and the horizon line; dimmer than text in dark, APCA Lc 51 */
+  --faint: light-dark(#767ca1, #b6b9cc); /* the other calendar's date under each day */
+  --rule: light-dark(#7a7e92, #717697); /* thick section rules */
+  --stroke: light-dark(#1b2140, #9aa0c5); /* control borders and the horizon line */
   --sky: light-dark(#eef0f7, #12152b); /* page */
   --paper: light-dark(#ffffff, #1c2140); /* cards and fields */
   --raised: light-dark(#ffffff, #2c3258); /* the switch's chosen option */
@@ -64,11 +64,10 @@
 
   --gutter: clamp(var(--spacing-5a), 4vw, var(--spacing-7a));
 
-  /* Corner radii: small marks and cards, then larger panels and fields. Pills and circles stay 999px and 50%. */
   --radius-sm: var(--spacing-2); /* 4px */
   --radius: var(--spacing-3); /* 6px */
 
-  --equinox-dot: var(--spacing-3); /* the mark on equinox days, and its key in the legend */
+  --equinox-dot: var(--spacing-3); /* shared by the dot and its legend key */
 }
 
 *,
@@ -267,7 +266,6 @@ main > .hero {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  /* The code's 0.8 line-height leaves no room under its glyphs, so a wrapped row needs a real gap. */
   gap: var(--spacing-6) clamp(var(--spacing-6), 4vw, var(--spacing-7a));
 }
 
@@ -276,7 +274,7 @@ main > .hero {
   font-family: var(--display);
   font-weight: 700;
   font-size: clamp(7rem, 24vw, 17rem);
-  /* A glyph this big glares at full text white in dark; Lc 69 is plenty at this size. */
+  /* Dimmed in dark so the giant glyph doesn't glare. */
   color: light-dark(var(--night), color-mix(in srgb, var(--night) 85%, var(--sky)));
   line-height: 0.8;
   letter-spacing: -0.04em;
@@ -310,7 +308,7 @@ main > .hero {
   /* Room under the horizon line for the label; the sun window sits on the line, so it reads this too. */
   --below-horizon: var(--spacing-6a);
   --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
-  /* Half the sun plus its halo. The segments' bottom padding uses it too, so the sun rises under the letters. */
+  /* The segments pad by this too, so the sun rises under the letters. */
   --sun-window-height: calc(var(--sun-size) / 2 + var(--spacing-4));
   --horizon-line: 3px;
   position: relative;
@@ -446,14 +444,13 @@ main > .hero {
   gap: var(--spacing-4);
 }
 
-/* Set apart from the stepper it resets. */
 .year-nav .text-button {
   margin-inline-start: var(--spacing-4);
 }
 
 .year-nav p {
   margin: 0;
-  /* Fits every title through "Year −99"; the widest, "Year −228" (108px), nudges the arrows a few px. */
+  /* Titles before "Year −99" are wider and nudge the arrows. */
   min-width: var(--spacing-9);
   max-width: var(--spacing-10);
   text-align: center;
@@ -501,7 +498,6 @@ button:disabled {
   cursor: default;
 }
 
-/* Year stepper on the left, date switch on the right, one row. */
 .year-controls {
   display: flex;
   flex-wrap: wrap;
@@ -585,7 +581,7 @@ button:disabled {
   grid-row: span 2;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 2rem; /* a touch shorter than the name and dates beside it */
+  font-size: 2rem;
   line-height: 1;
 }
 
@@ -625,9 +621,6 @@ button:disabled {
   font-size: 0.8125rem;
 }
 
-/* The Gregorian date under a Dawn date is a quiet reference: smaller and lighter than the Dawn day.
-   --faint sits at APCA Lc 68 light, 62 dark on --paper; hatched days keep --dusk (Lc 76 light,
-   79 dark, on the hatching's --sky stripe). */
 .month td .g,
 .extra-day .g {
   display: block;
@@ -636,6 +629,7 @@ button:disabled {
   color: var(--faint);
 }
 
+/* Hatched days keep --dusk so the small date stays legible over the stripes. */
 .month td.is-extra .g,
 .extra-day .g {
   color: var(--dusk);
@@ -707,7 +701,6 @@ button:disabled {
   background: var(--on-sun);
 }
 
-/* Dates to show: Dawn alone hides the Gregorian numbers. */
 .year-grid[data-show='dawn'] .month .g,
 .year-grid[data-show='dawn'] .extra-day .g {
   display: none;
@@ -741,7 +734,7 @@ button:disabled {
   color: var(--on-sun);
 }
 
-/* Days outside this Dawn year: no code, number in --dusk (APCA Lc 85 light, 77 dark, on --paper). */
+/* Days outside this Dawn year: no code. */
 .month td.is-outside {
   color: var(--dusk);
 }
