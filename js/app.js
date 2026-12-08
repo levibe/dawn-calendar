@@ -64,11 +64,43 @@ const showError = (out, message) => {
   out.innerHTML = `<span class="out-error">${message}</span>`
 }
 
+/** Marks `input` invalid and points it at the error in `out`; with no `out`, clears both. */
+function flagField(input, out = null) {
+  if (out) {
+    input.setAttribute('aria-invalid', 'true')
+    input.setAttribute('aria-describedby', out.id)
+  } else {
+    input.removeAttribute('aria-invalid')
+    input.removeAttribute('aria-describedby')
+  }
+}
+
+// The outputs stay quiet, since one form's input rewrites both converter outputs and a phase change
+// rewrites all three. Each form reads out only its own result through this one status region, once
+// typing pauses, so a half-typed year like "-" isn't read out as an error. Emptying the region first
+// lets a repeated message be read again.
+let announceTimer
+const announce = (el) => {
+  const text = el.innerText
+  $('announcer').textContent = ''
+  clearTimeout(announceTimer)
+  announceTimer = setTimeout(() => {
+    $('announcer').textContent = text
+  }, 500)
+}
+
+const CONVERTER_FIELDS = ['greg-input', 'dawn-month', 'dawn-day', 'dawn-year']
+
+// Text for screen readers only. The visible spans beside it are aria-hidden, and some screen readers
+// skip an aria-label on a table cell.
+const srOnly = (text) => `<span class="visually-hidden">${text}</span>`
+
 /**
  * A date input's value as a day number. Returns null when it is empty (clearing
  * `out`) or outside the input's min and max (explaining the range in `out`).
  */
 function readDate(input, out) {
+  flagField(input)
   if (Number.isNaN(input.valueAsNumber)) {
     out.innerHTML = ''
     return null
@@ -76,6 +108,7 @@ function readDate(input, out) {
   if (!input.validity.valid) {
     const [first, last] = dayRange(state.phase)
     showError(out, `Choose a date from ${fmt('medium', first)} to ${fmt('medium', last)}.`)
+    flagField(input, out)
     return null
   }
   return Math.floor(input.valueAsNumber / DAY_MS)
@@ -170,9 +203,11 @@ function renderYear() {
     // On the 1st, "Apr" stands in for the number.
     const greg = day === 1 ? fmt('monthShort', n) : day
     const classes = [leapWeek && 'is-extra', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
-    const label = `${MONTHS[month - 1]} ${dawnDay}, ${fmt('long', n)}${isToday ? ', today' : ''}${isEquinox ? ', March equinox day' : ''}`
-    return `<td class="${classes.join(' ')}" aria-label="${label}"><span class="d">${dawnDay}</span><span class="g">${greg}</span></td>`
+    const label = `${MONTHS[month - 1]} ${dawnDay}, ${fmt('long', n)}${leapWeek ? ', leap week' : ''}${isToday ? ', today' : ''}${isEquinox ? ', March equinox day' : ''}`
+    return `<td class="${classes.join(' ')}">${srOnly(label)}<span class="d" aria-hidden="true">${dawnDay}</span><span class="g" aria-hidden="true">${greg}</span></td>`
   }
+
+  const weekdayHeads = WEEKDAYS.map((name) => `<th scope="col"><span aria-hidden="true">${name.slice(0, 2)}</span>${srOnly(name)}</th>`).join('')
 
   const monthTable = (m) => {
     const first = start + (m - 1) * 28
@@ -186,8 +221,8 @@ function renderYear() {
     const range = `${fmt('dayMonth', first)} to ${fmt('dayMonth', first + days - 1)}`
     return `
       <div class="month-card"><table class="month">
-        <caption><div class="cap"><span class="letter">${MONTHS[m - 1][0]}</span><span class="name">${MONTHS[m - 1]}</span><span class="range">${range}</span></div></caption>
-        <thead><tr>${WEEKDAYS.map((name) => `<th scope="col"><abbr title="${name}">${name.slice(0, 2)}</abbr></th>`).join('')}</tr></thead>
+        <caption><div class="cap"><span class="letter" aria-hidden="true">${MONTHS[m - 1][0]}</span><span class="name">${MONTHS[m - 1]}</span><span class="range">${range}</span></div></caption>
+        <thead><tr>${weekdayHeads}</tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`
   }
@@ -199,7 +234,7 @@ function renderYear() {
       .filter(([, n]) => n !== null)
       .map(
         ([name, n]) =>
-          `<p class="extra-day${n === TODAY ? ' is-today' : ''}"><span class="d">${name}</span><span class="g">${fmt('dayMonth', n)}</span></p>`,
+          `<p class="extra-day${n === TODAY ? ' is-today' : ''}"><span class="d">${name}</span><span class="g">${fmt('dayMonth', n)}</span>${n === TODAY ? srOnly(', today') : ''}</p>`,
       )
       .join('')}<p class="outside-note">Outside the week</p></div>`
   }
@@ -222,11 +257,12 @@ function renderYear() {
     if (n < start || n > last) {
       // An empty code line keeps rows the same height; the equinox can fall just before New Year.
       const classes = ['is-outside', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
-      return `<td class="${classes.join(' ')}" aria-label="${fmt('long', n)}${suffix}"><span class="gday">${day}</span><span class="dcode">&nbsp;</span></td>`
+      return `<td class="${classes.join(' ')}">${srOnly(fmt('long', n) + suffix)}<span class="gday" aria-hidden="true">${day}</span><span class="dcode" aria-hidden="true">&nbsp;</span></td>`
     }
     const d = toDawn(n, phase)
     const classes = [(d.special || isLeapWeek(d)) && 'is-extra', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
-    return `<td class="${classes.join(' ')}" aria-label="${fmt('long', n)}, ${dayName(d)}${suffix}"><span class="gday">${day}</span><span class="dcode">${code(d)}</span></td>`
+    const label = `${fmt('long', n)}, ${dayName(d)}${isLeapWeek(d) ? ', leap week' : ''}${suffix}`
+    return `<td class="${classes.join(' ')}">${srOnly(label)}<span class="gday" aria-hidden="true">${day}</span><span class="dcode" aria-hidden="true">${code(d)}</span></td>`
   }
   const gregMonth = ([y, m]) => {
     const first = dayNumber(y, m, 1)
@@ -241,7 +277,7 @@ function renderYear() {
     return `
       <div class="month-card"><table class="month">
         <caption class="greg-cap">${fmt('monthYear', first)}</caption>
-        <thead><tr>${WEEKDAYS.map((name) => `<th scope="col"><abbr title="${name}">${name.slice(0, 2)}</abbr></th>`).join('')}</tr></thead>
+        <thead><tr>${weekdayHeads}</tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`
   }
@@ -289,6 +325,7 @@ function fillMonthSelect() {
 function renderConverter({ fromDawnForm = false } = {}) {
   const n = state.convertDay
   const dawn = toDawn(n, state.phase)
+  for (const id of CONVERTER_FIELDS) flagField($(id))
   $('greg-input').value = isoDate(n)
   $('greg-out').innerHTML = describe(dawn)
 
@@ -310,29 +347,36 @@ function readDawnForm() {
   const day = special ? null : $('dawn-day').valueAsNumber
   const year = $('dawn-year').valueAsNumber
   $('dawn-day').disabled = special
-  if (!special && !(Number.isInteger(day) && day >= 1)) return showDawnError('Enter a day.')
+  if (!special && !(Number.isInteger(day) && day >= 1)) return showDawnError('Enter a day.', 'dawn-day')
   if (!Number.isInteger(year) || year < FIRST_YEAR || year > LAST_YEAR) {
-    return showDawnError(`Choose a year from ${formatYear(FIRST_YEAR)} to ${formatYear(LAST_YEAR)}.`)
+    return showDawnError(`Choose a year from ${formatYear(FIRST_YEAR)} to ${formatYear(LAST_YEAR)}.`, 'dawn-year')
   }
   const n = fromDawn(year, month, day, state.phase)
   if (n === null) {
-    if (special) return showDawnError(`${yearName(year)} has no Leap Day. Leap Day comes about every 4 years.`)
+    if (special) return showDawnError(`${yearName(year)} has no Leap Day. Leap Day comes about every 4 years.`, 'dawn-year')
     if (month === 13 && state.phase === 2) {
-      return showDawnError('In Phase 2, Mindfulness has 28 days; Year Day and Leap Day follow it.')
+      return showDawnError('In Phase 2, Mindfulness has 28 days; Year Day and Leap Day follow it.', 'dawn-day')
     }
     if (month === 13 && day > 28 && day <= 35) {
-      return showDawnError(`${yearName(year)} has no leap week, so Mindfulness ends on day 28.`)
+      return showDawnError(`${yearName(year)} has no leap week, so Mindfulness ends on day 28.`, 'dawn-day')
     }
-    return showDawnError(month === 13 ? 'Mindfulness has 28 days, or 35 in a leap-week year.' : 'Months have 28 days.')
+    return showDawnError(
+      month === 13 ? 'Mindfulness has 28 days, or 35 in a leap-week year.' : 'Months have 28 days.',
+      'dawn-day',
+    )
   }
   setConvertDay(n)
   renderConverter({ fromDawnForm: true })
+  announce($('dawn-out'))
 }
 
 /** An error on one side of the converter clears the other side, so the two never disagree. */
-function showDawnError(message) {
+function showDawnError(message, fieldId) {
+  for (const id of CONVERTER_FIELDS) flagField($(id))
   showError($('dawn-out'), message)
+  flagField($(fieldId), $('dawn-out'))
   $('greg-out').innerHTML = ''
+  announce($('dawn-out'))
 }
 
 function readGregInput() {
@@ -340,10 +384,12 @@ function readGregInput() {
   const n = readDate($('greg-input'), $('greg-out'))
   if (n === null) {
     $('dawn-out').innerHTML = ''
-    return
+    for (const id of CONVERTER_FIELDS.slice(1)) flagField($(id))
+  } else {
+    setConvertDay(n)
+    renderConverter()
   }
-  setConvertDay(n)
-  renderConverter()
+  announce($('greg-out'))
 }
 
 // ---------------------------------------------------------------------------
@@ -412,19 +458,22 @@ for (const radio of document.querySelectorAll('input[name="phase"]')) {
   })
 }
 
-$('year-prev').addEventListener('click', () => {
-  state.gridYear--
-  renderYear()
-})
-$('year-next').addEventListener('click', () => {
-  state.gridYear++
-  renderYear()
-})
+for (const [id, otherId, step] of [
+  ['year-prev', 'year-next', -1],
+  ['year-next', 'year-prev', 1],
+]) {
+  $(id).addEventListener('click', () => {
+    state.gridYear += step
+    renderYear()
+    // At either end of the range the arrow disables itself, which would drop keyboard focus to the page.
+    if ($(id).disabled) $(otherId).focus()
+  })
+}
 $('year-today').addEventListener('click', () => {
   state.gridYear = state.today.startYear
   renderYear()
   // The button just hid itself; keep keyboard focus in the year controls.
-  $('year-next').focus()
+  $($('year-next').disabled ? 'year-prev' : 'year-next').focus()
 })
 
 // Which calendar the year grid shows: Dawn, Gregorian, or Dawn with Gregorian dates. The Gregorian
@@ -446,7 +495,11 @@ $('dawn-year').max = LAST_YEAR
 
 $('greg-input').addEventListener('input', readGregInput)
 for (const id of ['dawn-month', 'dawn-day', 'dawn-year']) $(id).addEventListener('input', readDawnForm)
-$('birth-input').addEventListener('input', renderBirthday)
+$('birth-input').addEventListener('input', () => {
+  renderBirthday()
+  const out = $('birth-out')
+  announce(out.querySelector('.birth-summary') ?? out)
+})
 for (const form of document.querySelectorAll('form')) form.addEventListener('submit', (e) => e.preventDefault())
 
 // A page left open past midnight, or reopened the next day, moves on to the new today.
@@ -475,6 +528,11 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) refreshToday()
 })
 setInterval(refreshToday, 60_000)
+
+// The sticky masthead wraps on narrow screens; scroll-padding-top in styles.css clears its height.
+new ResizeObserver(([entry]) => {
+  document.documentElement.style.setProperty('--masthead-height', `${entry.borderBoxSize[0].blockSize}px`)
+}).observe(document.querySelector('.masthead'))
 
 showDates(checked('show'))
 renderAll()
