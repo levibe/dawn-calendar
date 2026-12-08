@@ -571,22 +571,55 @@ button:disabled {
   background: var(--sun-deep);
 }
 
-/* Dates to show: Dawn, Gregorian or both. */
-.year-grid:not([data-show='greg']) .month .gd,
+/* Dates to show: Dawn alone hides the Gregorian numbers. */
 .year-grid[data-show='dawn'] .month .g,
-.year-grid[data-show='dawn'] .extra-day .g,
-.year-grid[data-show='greg'] .month .d {
+.year-grid[data-show='dawn'] .extra-day .g {
   display: none;
 }
 
-.year-grid[data-show='greg'] .month td .g {
-  font-size: 0.8125rem;
-  color: var(--night);
-  white-space: nowrap;
+/* The Gregorian view: real Gregorian months, each day with its Dawn code. */
+.year-grid[data-show='greg'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.year-grid[data-show='greg'] .month td .gm {
-  font-size: 0.625rem;
+@media (max-width: 70rem) {
+  .year-grid[data-show='greg'] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+}
+
+.year-grid[data-show='greg'] .month-card {
+  margin-bottom: 0;
+}
+
+.greg-cap {
+  text-align: left;
+  padding-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.month td .gday {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+/* Same size and grey as the Gregorian numbers in the Dawn view (APCA Lc 76 on white). */
+.month td .dcode {
+  display: block;
+  font-size: 0.5625rem;
+  color: #626996;
+}
+
+.month td.is-extra .dcode {
+  color: var(--dusk);
+}
+
+.month td.is-today .dcode {
+  color: var(--night);
+}
+
+/* Days outside this Dawn year: no code, number in --dusk (APCA Lc 85 on white). */
+.month td.is-outside {
   color: var(--dusk);
 }
 

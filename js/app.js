@@ -10,6 +10,7 @@ import {
   dayRange,
   dayNumber,
   fromDayNumber,
+  weekday,
   equinoxDay,
   newYear,
   yearLength,
@@ -33,6 +34,7 @@ const formatters = {
   medium: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', dateStyle: 'medium' }),
   dayMonth: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', day: 'numeric', month: 'short' }),
   monthShort: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', month: 'short' }),
+  monthYear: new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', calendar: 'gregory', month: 'long', year: 'numeric' }),
 }
 const fmt = (style, n) => formatters[style].format(new Date(n * DAY_MS))
 const isoDate = (n) => new Date(n * DAY_MS).toISOString().slice(0, 10)
@@ -51,6 +53,7 @@ const state = {
   today: null, // TODAY as a Dawn date in the current phase, set by renderAll
   gridYear: null,
   convertDay: TODAY,
+  show: checked('show'),
   convertTouched: false, // once the reader uses the converter, it stops following today
 }
 
@@ -147,8 +150,8 @@ function renderYear() {
     const { day } = fromDayNumber(n)
     const isToday = n === TODAY
     const isEquinox = equinoxes.includes(n)
-    // On the 1st, "Apr" stands in for the number; the Gregorian-only view shows "Apr 1".
-    const greg = day === 1 ? `<span class="gm">${fmt('monthShort', n)}</span><span class="gd"> 1</span>` : day
+    // On the 1st, "Apr" stands in for the number.
+    const greg = day === 1 ? fmt('monthShort', n) : day
     const classes = [leapWeek && 'is-extra', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
     const label = `${MONTHS[month - 1]} ${dawnDay}, ${fmt('long', n)}${isToday ? ', today' : ''}${isEquinox ? ', March equinox day' : ''}`
     return `<td class="${classes.join(' ')}" aria-label="${label}"><span class="d">${dawnDay}</span><span class="g">${greg}</span></td>`
@@ -191,9 +194,53 @@ function renderYear() {
       ${extra}
     </div>`
 
+  // The Gregorian view: the real Gregorian months this Dawn year spans, each day with its Dawn code.
+  // Days before New Year or after the year's last day show only their Gregorian number.
+  const last = start + length - 1
+  const gregCell = (n) => {
+    const { day } = fromDayNumber(n)
+    const isEquinox = equinoxes.includes(n)
+    if (n < start || n > last) {
+      // An empty code line keeps rows the same height; the equinox can fall just before New Year.
+      const label = `${fmt('long', n)}${isEquinox ? ', March equinox day' : ''}`
+      return `<td class="is-outside${isEquinox ? ' is-equinox' : ''}" aria-label="${label}"><span class="gday">${day}</span><span class="dcode">&nbsp;</span></td>`
+    }
+    const d = toDawn(n, phase)
+    const isToday = n === TODAY
+    const classes = [(d.special || isLeapWeek(d)) && 'is-extra', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
+    const label = `${fmt('long', n)}, ${dayName(d)}${isToday ? ', today' : ''}${isEquinox ? ', March equinox day' : ''}`
+    return `<td class="${classes.join(' ')}" aria-label="${label}"><span class="gday">${day}</span><span class="dcode">${code(d)}</span></td>`
+  }
+  const gregMonth = ([y, m]) => {
+    const first = dayNumber(y, m, 1)
+    const days = dayNumber(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - first
+    const lead = weekday(first)
+    const slots = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => first + i)]
+    while (slots.length % 7) slots.push(null)
+    let rows = ''
+    for (let i = 0; i < slots.length; i += 7) {
+      rows += `<tr>${slots.slice(i, i + 7).map((n) => (n === null ? '<td></td>' : gregCell(n))).join('')}</tr>`
+    }
+    return `
+      <div class="month-card"><table class="month">
+        <caption class="greg-cap">${fmt('monthYear', first)}</caption>
+        <thead><tr>${WEEKDAYS.map((name) => `<th scope="col"><abbr title="${name}">${name.slice(0, 2)}</abbr></th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`
+  }
+  const gregMonths = () => {
+    const a = fromDayNumber(start)
+    const z = fromDayNumber(last)
+    const months = []
+    for (let [y, m] = [a.year, a.month]; y * 12 + m <= z.year * 12 + z.month; m === 12 ? (y++, (m = 1)) : m++) months.push([y, m])
+    return months
+  }
+
   $('year-grid').innerHTML =
-    [1, 2, 3, 4].map((q) => column(`Q${q}`, '12 weeks', `q${q}`, [q * 3 - 2, q * 3 - 1, q * 3])).join('') +
-    column('Rest', `${monthLength(Y, 13, phase) / 7} weeks`, 'rest', [13], outsideWeek())
+    state.show === 'greg'
+      ? gregMonths().map(gregMonth).join('')
+      : [1, 2, 3, 4].map((q) => column(`Q${q}`, '12 weeks', `q${q}`, [q * 3 - 2, q * 3 - 1, q * 3])).join('') +
+        column('Rest', `${monthLength(Y, 13, phase) / 7} weeks`, 'rest', [13], outsideWeek())
 }
 
 // ---------------------------------------------------------------------------
@@ -363,10 +410,14 @@ $('year-today').addEventListener('click', () => {
   $('year-next').focus()
 })
 
-// Which dates the year grid shows: Dawn, Gregorian or both. Pure CSS switch.
+// Which calendar the year grid shows: Dawn, Gregorian, or Dawn with Gregorian dates. The Gregorian
+// view lays out real Gregorian months, so switching to or from it re-renders the grid.
 function showDates(value) {
+  state.show = value
   $('year-grid').dataset.show = value
-  $('legend-greg').hidden = value !== 'both'
+  $('legend-greg').hidden = value === 'dawn'
+  $('legend-greg').textContent = value === 'greg' ? 'Small codes are Dawn dates' : 'Small numbers are Gregorian dates'
+  if (state.gridYear !== null) renderYear()
 }
 for (const radio of document.querySelectorAll('input[name="show"]')) {
   radio.addEventListener('change', () => showDates(radio.value))
