@@ -576,6 +576,7 @@ button:disabled {
 }
 
 .month .name {
+  font-family: var(--display);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -681,13 +682,10 @@ button:disabled {
 }
 
 /* The Gregorian view: real Gregorian months, each day with its Dawn code. */
-.year-grid[data-show='greg'] {
-  padding: 0 var(--spacing-4a);
-}
-
 .greg-cap {
   text-align: left;
   padding-bottom: var(--spacing-2);
+  font-family: var(--display);
   font-weight: 600;
 }
 
