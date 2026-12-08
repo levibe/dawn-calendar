@@ -35,12 +35,12 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=30" />
+    <link rel="stylesheet" href="styles.css?v=32" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=30" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=32" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=30" />
-    <script type="module" src="js/app.js?v=30"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=32" />
+    <script type="module" src="js/app.js?v=32"></script>
   </head>
   <body>
     <header class="masthead">
@@ -54,7 +54,8 @@
     </header>
 
     <main id="top">
-      <section class="hero" aria-labelledby="today-code">
+      <section class="hero" aria-labelledby="today-label today-code">
+        <p class="today-label" id="today-label">Today</p>
         <div class="hero-date">
           <p id="today-code" class="today-code"></p>
           <div class="today-text">
@@ -66,9 +67,9 @@
         </div>
         <div class="horizon" id="horizon" aria-hidden="true"></div>
         <p class="lede">
-          The Dawn Calendar is a proposal for a calendar with 13 months of exactly 4 weeks. Each year starts at the
-          March equinox, and the months are named for virtues. Its name evokes sunrise at the equinox, a new era for
-          intelligence, and the cosmic dawn, when the universe's first stars formed.
+          The Dawn Calendar is a proposed calendar of 13 four-week months, so every date falls on the same weekday
+          every year. Each year starts at the March equinox, and the months are named for virtues. Its name evokes
+          sunrise at the equinox and the cosmic dawn, when the universe's first stars formed.
         </p>
       </section>
 

@@ -12,9 +12,9 @@ Proposal draft, December 6, 2026
 
 ## Summary
 
-The Gregorian calendar makes planning irregular, starts the year at no cosmic marker, and takes its names from one empire, Rome. The Dawn Calendar answers each in turn: it divides the year into 13 months of exactly 4 weeks, starts each year at the March equinox, and names its months after virtues. It is adopted in two phases. While it runs alongside the Gregorian calendar, it keeps the shared seven-day week, so a Monday is a Monday for everyone, and adds its extra days as a whole leap week. Once it is the civil standard, there is no other week to stay in step with: the extra days can sit outside the week, and each year can start on the equinox day itself. The name evokes sunrise at the equinox, a new era for intelligence, and the cosmic dawn, when the universe's first stars formed.
+The Gregorian calendar makes planning irregular, starts the year at no cosmic marker, and takes its names from one empire, Rome. The Dawn Calendar answers each in turn: it divides the year into 13 four-week months, starts each year at the March equinox, and names its months after virtues. It is adopted in two phases. While it runs alongside the Gregorian calendar, it keeps the shared seven-day week, so a Monday is a Monday for everyone, and adds its extra days as a whole leap week. Once it is the civil standard, there is no other week to stay in step with: the extra days can sit outside the week, and each year can start on the equinox day itself. The name evokes sunrise at the equinox, a new era for intelligence, and the cosmic dawn, when the universe's first stars formed.
 
-- **Structure:** every month is exactly 4 weeks, running Monday to Sunday. 13 months × 28 days = 364 days, so every date falls on the same weekday every year: the 1st is always a Monday, the 28th always a Sunday.
+- **Structure:** 13 four-week months, each running Monday to Sunday. 13 months × 28 days = 364 days, so every date falls on the same weekday every year: the 1st is always a Monday, the 28th always a Sunday.
 - **Cadence:** four identical 12-week quarters, then a 4-week rest and close month.
 - **Year start:** the March equinox, judged by whether it falls before noon East Africa Time (UTC+3).
 - **Months:** 13 virtue names whose initials run A to M, so a month's letter is its position.

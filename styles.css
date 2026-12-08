@@ -269,6 +269,16 @@ main > .hero {
   gap: var(--spacing-6) clamp(var(--spacing-6), 4vw, var(--spacing-7a));
 }
 
+.today-label {
+  margin: 0 0 var(--spacing-5);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dusk);
+}
+
 .today-code {
   margin: 0;
   font-family: var(--display);
