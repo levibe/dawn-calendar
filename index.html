@@ -19,12 +19,12 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=14" />
+    <link rel="stylesheet" href="styles.css?v=24" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=14" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=24" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=14" />
-    <script type="module" src="js/app.js?v=14"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=24" />
+    <script type="module" src="js/app.js?v=24"></script>
   </head>
   <body>
     <header class="masthead">
@@ -147,7 +147,7 @@
             </dd>
           </div>
           <div>
-            <dt>Years count toward the Dawn Era</dt>
+            <dt>Years count from 2028</dt>
             <dd>
               Year 0 provisionally begins at the March equinox of 2028. Earlier years count back as negative
               numbers, so this year is <span id="this-year">−2</span>.

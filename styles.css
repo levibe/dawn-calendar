@@ -1,13 +1,15 @@
 /* The year reads as one sunrise: quarters brighten from lavender to gold,
    and the rest month is the blue-grey before dawn. The page follows the system's
-   light or dark setting. Text pairs keep APCA Lc 75 (60 on bold) in both. */
+   light or dark setting. Text pairs keep APCA Lc 75 (60 on bold) in both, except --faint's quiet
+   cross-calendar dates (Lc 62). */
 :root {
   color-scheme: light dark;
 
   --night: light-dark(#1b2140, #dcdfef); /* text; off-white in dark so it doesn't glare */
   --dusk: light-dark(#4b5383, #cdd1ef); /* secondary text */
-  --faint: light-dark(#626996, #cdd1ef); /* tiny reference numbers on --paper */
-  --rule: light-dark(#1b2140, #9aa0c5); /* thick section rules, quieter than text in dark */
+  --faint: light-dark(#8187a8, #b6b9cc); /* the other calendar's date under each day: a quiet reference, APCA Lc 62 on --paper */
+  --rule: light-dark(#7a7e92, #717697); /* thick section rules: dividers, so quieter than any control */
+  --stroke: light-dark(#1b2140, #9aa0c5); /* control borders and the horizon line; dimmer than text in dark, APCA Lc 51 */
   --sky: light-dark(#eef0f7, #12152b); /* page */
   --paper: light-dark(#ffffff, #1c2140); /* cards and fields */
   --raised: light-dark(#ffffff, #2c3258); /* the switch's chosen option */
@@ -259,7 +261,8 @@ main > .hero {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--spacing-4) clamp(var(--spacing-6), 4vw, var(--spacing-7a));
+  /* The code's 0.8 line-height leaves no room under its glyphs, so a wrapped row needs a real gap. */
+  gap: var(--spacing-6) clamp(var(--spacing-6), 4vw, var(--spacing-7a));
 }
 
 .today-code {
@@ -267,6 +270,8 @@ main > .hero {
   font-family: var(--display);
   font-weight: 700;
   font-size: clamp(7rem, 24vw, 17rem);
+  /* A glyph this big glares at full text white in dark; Lc 69 is plenty at this size. */
+  color: light-dark(var(--night), color-mix(in srgb, var(--night) 85%, var(--sky)));
   line-height: 0.8;
   letter-spacing: -0.04em;
 }
@@ -291,13 +296,14 @@ main > .hero {
 }
 
 .today-text .today-note {
-  margin-top: var(--spacing-4);
+  margin-top: var(--spacing-4a);
   font-style: italic;
 }
 
 .horizon {
   /* Room under the horizon line for the label; the sun window sits on the line, so it reads this too. */
   --below-horizon: var(--spacing-6a);
+  --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
   position: relative;
   margin: clamp(var(--spacing-6a), 5vw, var(--spacing-7a)) 0 0;
   padding-bottom: var(--below-horizon);
@@ -306,12 +312,13 @@ main > .hero {
 .segments {
   display: flex;
   gap: var(--spacing-1);
-  border-bottom: 3px solid var(--night);
+  border-bottom: 3px solid var(--stroke);
 }
 
 .segment {
   flex: 1 1 0;
-  padding: var(--spacing-4) 0 var(--spacing-3);
+  /* The bottom padding matches the sun window's height, so the risen sun and its halo stay under the letter. */
+  padding: var(--spacing-4) 0 calc(var(--sun-size) / 2 + var(--spacing-4));
   text-align: center;
   font-family: var(--display);
   font-size: clamp(0.7rem, 1.4vw, 0.95rem);
@@ -331,12 +338,11 @@ main > .hero {
 
 .segment.is-current {
   font-weight: 700;
-  box-shadow: inset 0 -4px 0 var(--night);
+  box-shadow: inset 0 -4px 0 var(--stroke);
 }
 
 /* The window's bottom edge is the horizon line, so the sun rises from behind it. */
 .sun-window {
-  --sun-size: clamp(1.75rem, 3.5vw, 2.5rem);
   position: absolute;
   bottom: calc(var(--below-horizon) + 3px);
   width: calc(var(--sun-size) + var(--spacing-5));
@@ -407,7 +413,7 @@ main > .hero {
 
 .rules div {
   border-top: 3px solid var(--rule);
-  padding-top: var(--spacing-5);
+  padding-top: var(--spacing-5a);
 }
 
 .rules dt {
@@ -432,12 +438,20 @@ main > .hero {
   gap: var(--spacing-4);
 }
 
+/* Set apart from the stepper it resets. */
+.year-nav .text-button {
+  margin-inline-start: var(--spacing-4);
+}
+
 .year-nav p {
   margin: 0;
-  min-width: var(--spacing-9a);
+  /* Fits the widest title in range, "Year −228" (108px), so the arrows never shift. */
+  min-width: calc(var(--spacing-9) + var(--spacing-4));
   text-align: center;
   font-family: var(--display);
   font-weight: 500;
+  /* The display face's narrow space let "Year −2" read as "Year-2". */
+  word-spacing: 0.25em;
 }
 
 button {
@@ -453,7 +467,7 @@ button {
   width: var(--spacing-7);
   height: var(--spacing-7);
   padding: 0;
-  border: 2px solid var(--night);
+  border: 2px solid var(--stroke);
   border-radius: 50%;
   background: var(--paper);
 }
@@ -555,18 +569,19 @@ button:disabled {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: var(--spacing-3);
+  gap: var(--spacing-1) var(--spacing-4);
 }
 
 .month .letter {
   grid-row: span 2;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 1.6rem;
+  font-size: 2rem; /* a touch shorter than the name and dates beside it */
   line-height: 1;
 }
 
 .month .name {
+  font-family: var(--display);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -602,7 +617,7 @@ button:disabled {
 }
 
 /* The Gregorian date under a Dawn date is a quiet reference: smaller and lighter than the Dawn day.
-   --faint keeps APCA Lc 75 on --paper (76 light, 77 dark); hatched days keep --dusk (Lc 76 light,
+   --faint sits at APCA Lc 62 on --paper in both themes; hatched days keep --dusk (Lc 76 light,
    79 dark, on the hatching's --sky stripe). */
 .month td .g,
 .extra-day .g {
@@ -616,28 +631,45 @@ button:disabled {
   color: var(--dusk);
 }
 
-/* Before the today look, so a leap-week day that is today still gets the sun fill. */
+/* Before the today look, so a leap-week day or Year Day that is today still gets the sun fill. */
 .month td.is-extra,
 .extra-day,
 .swatch-extra {
   background: var(--hatch);
 }
 
-.month td.is-today,
+.month td.is-today::before,
 .extra-day.is-today,
 .swatch-today {
   background: var(--sun);
   box-shadow: inset 0 0 0 2px var(--sun-edge);
 }
 
+/* In the collapsed table a cell's box reaches halfway into the translucent row lines above and below
+   it, so a fill on the cell itself shows through them as pale strips. A layer inset to the padding box
+   stays clear of them. */
+.month td.is-today {
+  position: relative;
+  isolation: isolate;
+}
+
+/* A leap-week day that is today drops its hatching, which would show at the rounded fill's corners. */
+.month td.is-extra.is-today {
+  background: none;
+}
+
+.month td.is-today::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 4px;
+}
+
 .month td.is-today,
 .extra-day.is-today {
   font-weight: 600;
   color: var(--on-sun);
-}
-
-.month td.is-today {
-  border-radius: 4px;
 }
 
 .month td.is-today .g,
@@ -672,13 +704,9 @@ button:disabled {
 }
 
 /* The Gregorian view: real Gregorian months, each day with its Dawn code. */
-.year-grid[data-show='greg'] {
-  padding: 0 var(--spacing-4a);
-}
-
-.greg-cap {
-  text-align: left;
-  padding-bottom: var(--spacing-2);
+.month .greg-cap {
+  padding-bottom: var(--spacing-4);
+  font-family: var(--display);
   font-weight: 600;
 }
 
@@ -721,7 +749,7 @@ button:disabled {
 .extra-day {
   margin: 0;
   padding: var(--spacing-3) var(--spacing-4);
-  border: 1.5px dashed var(--night);
+  border: 1.5px dashed var(--stroke);
   border-radius: 4px;
   text-align: center;
 }
@@ -768,7 +796,7 @@ button:disabled {
 }
 
 .swatch-extra {
-  border: 1.5px dashed var(--night);
+  border: 1.5px dashed var(--stroke);
 }
 
 /* ------------------------------------------------------------------ */
@@ -783,7 +811,7 @@ button:disabled {
 .pane,
 .birthday {
   border-top: 3px solid var(--rule);
-  padding-top: var(--spacing-5);
+  padding-top: var(--spacing-5a);
 }
 
 .birthday {
@@ -810,7 +838,7 @@ select {
   line-height: 1.2;
   color: var(--night);
   background-color: var(--paper);
-  border: 2px solid var(--night);
+  border: 2px solid var(--stroke);
   border-radius: 6px;
   padding: 0 var(--spacing-4);
 }
@@ -976,9 +1004,10 @@ output {
 }
 
 .footer {
-  max-width: var(--page);
+  /* The content width rather than the page box, so the top rule lines up with the sections' text. */
+  width: min(100% - 2 * var(--gutter), var(--page) - 2 * var(--gutter));
   margin: clamp(var(--spacing-8), 10vw, var(--spacing-9)) auto 0;
-  padding: var(--spacing-6a) var(--gutter) var(--spacing-7a);
+  padding: var(--spacing-6a) 0 var(--spacing-7a);
   border-top: 3px solid var(--rule);
   font-size: 0.875rem;
   color: var(--dusk);
