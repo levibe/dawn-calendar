@@ -411,7 +411,7 @@ main > .hero {
 
 .rules div {
   border-top: 3px solid var(--rule);
-  padding-top: var(--spacing-5);
+  padding-top: var(--spacing-5a);
 }
 
 .rules dt {
@@ -793,7 +793,7 @@ button:disabled {
 .pane,
 .birthday {
   border-top: 3px solid var(--rule);
-  padding-top: var(--spacing-5);
+  padding-top: var(--spacing-5a);
 }
 
 .birthday {
