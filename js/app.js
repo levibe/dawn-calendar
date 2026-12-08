@@ -186,7 +186,7 @@ function renderHero() {
 function renderEraNote() {
   const about = '<a href="#years-faq">About year numbering</a>'
   $('era-note').innerHTML = {
-    dawn: `Years count from 2028, a provisional date for the arrival of AGI. ${about}`,
+    dawn: `Years count from 2028, a provisional date for the arrival of artificial general intelligence (AGI). ${about}`,
     human: `Years count from 10,000 BCE, near the beginnings of farming. ${about}`,
   }[state.era]
 }
