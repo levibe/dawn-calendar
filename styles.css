@@ -982,6 +982,7 @@ button:disabled {
 .moon-table {
   --week-gap: var(--spacing-1);
   width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0 2px;
   font-variant-numeric: tabular-nums lining-nums;
@@ -995,7 +996,6 @@ button:disabled {
 }
 
 .moon-table tbody th {
-  white-space: nowrap;
   border-radius: var(--radius) 0 0 var(--radius);
   padding-left: var(--spacing-4a);
 }
@@ -1005,10 +1005,11 @@ button:disabled {
   padding-right: var(--spacing-4a);
 }
 
-/* The name and note columns keep to their content; the discs get the rest. */
-.moon-table tbody th,
-.moon-table tbody td:last-child {
-  width: 1px;
+/* The name and note columns have fixed widths, so the discs stay one size from year to year; a long
+   name or note wraps instead. The discs get the rest. */
+.moon-table thead th:first-child,
+.moon-table thead th:last-child {
+  width: var(--spacing-9a);
 }
 
 /* A wider gap before each quarter and before Mindfulness. */
@@ -1042,7 +1043,7 @@ button:disabled {
   grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
   gap: var(--week-gap);
   justify-self: start;
-  width: calc((100% + var(--week-gap)) * min(var(--days), 7) / 7 - var(--week-gap));
+  width: calc((100% + var(--week-gap)) * min(var(--days, 7), 7) / 7 - var(--week-gap));
   border-radius: var(--radius-sm);
 }
 
@@ -1116,7 +1117,6 @@ button:disabled {
 
 .moon-full {
   font-size: 0.8125rem;
-  white-space: nowrap;
 }
 
 .moon-note {
@@ -1146,6 +1146,16 @@ button:disabled {
 
   .moon-table .letter {
     min-width: 1.25em;
+  }
+
+  /* Letters only, or a Gregorian month's short name, and the short notes. */
+  .moon-table thead th:first-child {
+    width: var(--spacing-7);
+  }
+
+  .moon-table.is-greg thead th:first-child,
+  .moon-table thead th:last-child {
+    width: var(--spacing-7a);
   }
 
   /* Leap Day and Year Day have no letter; their name stands alone. */

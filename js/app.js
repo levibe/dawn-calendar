@@ -438,6 +438,7 @@ function renderMoon() {
   const range = `${fmt('monthYear', from)} to ${fmt('monthYear', to)}`
   // Each row splits into this many equal week slots, so every month's discs match.
   $('moon-table').style.setProperty('--weeks', greg ? 1 : weekCount)
+  $('moon-table').classList.toggle('is-greg', greg)
   $('moon-table').innerHTML = `
     <caption class="visually-hidden">Full moons in ${greg ? `Gregorian months, ${range}` : yearName(year, state.era)}</caption>
     <thead><tr>
