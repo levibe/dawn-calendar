@@ -7,7 +7,7 @@
   --night: light-dark(#1b2140, #dcdfef); /* text; off-white in dark so it doesn't glare */
   --dusk: light-dark(#4b5383, #cdd1ef); /* secondary text */
   --faint: light-dark(#626996, #cdd1ef); /* tiny reference numbers on --paper */
-  --rule: light-dark(#1b2140, #9aa0c5); /* thick section rules, quieter than text in dark */
+  --rule: light-dark(#7a7e92, #717697); /* thick section rules: dividers, so quieter than any control */
   --sky: light-dark(#eef0f7, #12152b); /* page */
   --paper: light-dark(#ffffff, #1c2140); /* cards and fields */
   --raised: light-dark(#ffffff, #2c3258); /* the switch's chosen option */
