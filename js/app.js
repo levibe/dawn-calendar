@@ -137,7 +137,13 @@ const quarterOf = (month) => (month === 13 ? 'rest' : `q${Math.ceil(month / 3)}`
 function renderHero() {
   const d = state.today
   $('today-code').textContent = code(d)
-  $('today-long').textContent = longName(d, state.era)
+  // longName() in two unbreakable halves, so a narrow column breaks only after the comma.
+  const name = longName(d, state.era)
+  const comma = name.indexOf(', ') + 1
+  const halves = comma ? [name.slice(0, comma), name.slice(comma + 1)] : [name]
+  $('today-long').replaceChildren(
+    ...halves.flatMap((text, i) => [i ? ' ' : '', Object.assign(document.createElement('span'), { textContent: text })]),
+  )
   $('today-greg').textContent = fmt('long', TODAY)
   renderEraNote()
   $('today-note').textContent = d.special
