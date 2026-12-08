@@ -1,7 +1,8 @@
 // Calendar math for the Dawn Calendar (see README.md for the rules).
 //
 // Dates are civil "day numbers": whole days counted from 1970-01-01, so time
-// zones only matter in one place, the equinox noon rule.
+// zones only matter where an instant becomes a date: the equinox noon rule and
+// the Moon's phases, both in East Africa Time.
 
 export const MONTHS = [
   'Aspiration',
@@ -90,8 +91,8 @@ const PERIODIC_TERMS = [
 
 const rad = (deg) => (deg * Math.PI) / 180
 
-function deltaT(year) {
-  const y = year + 0.2 // the March equinox falls about a fifth into the year
+/** ΔT in seconds at decimal year `y`. */
+function deltaT(y) {
   let t
   if (y < 1860) {
     t = y - 1800
@@ -148,7 +149,7 @@ export function marchEquinox(year) {
   const dLambda = 1 + 0.0334 * Math.cos(W) + 0.0007 * Math.cos(2 * W)
   const S = PERIODIC_TERMS.reduce((sum, [A, B, C]) => sum + A * Math.cos(rad(B + C * T)), 0)
   const jde = jde0 + (0.00001 * S) / dLambda
-  const jdUT = jde - deltaT(year) / 86400
+  const jdUT = jde - deltaT(year + 0.2) / 86400 // the March equinox falls about a fifth into the year
   return new Date((jdUT - 2440587.5) * DAY_MS)
 }
 
@@ -302,4 +303,125 @@ export function longName(dawn, era = 'dawn') {
 /** Mindfulness 29 to 35, the leap week of a continuous-week long year. */
 export function isLeapWeek(dawn) {
   return dawn.month === 13 && dawn.day > 28
+}
+
+// ---------------------------------------------------------------------------
+// The Moon
+//
+// Meeus, Astronomical Algorithms, chapter 49: the instants of new and full moon,
+// good to a few seconds, then ΔT as for the equinox. Phases are dated in East
+// Africa Time, the calendar's one reference time, so every reader sees the same
+// date for each full moon.
+
+const SYNODIC_MONTH = 29.530588861
+// Table 49.A: coefficients for the new and full moon, then the arguments' multiples of
+// E, M, M′, F and Ω (E's entry is its power).
+const LUNAR_TERMS = [
+  [-0.4072, -0.40614, 0, 0, 1, 0, 0],
+  [0.17241, 0.17302, 1, 1, 0, 0, 0],
+  [0.01608, 0.01614, 0, 0, 2, 0, 0],
+  [0.01039, 0.01043, 0, 0, 0, 2, 0],
+  [0.00739, 0.00734, 1, -1, 1, 0, 0],
+  [-0.00514, -0.00515, 1, 1, 1, 0, 0],
+  [0.00208, 0.00209, 2, 2, 0, 0, 0],
+  [-0.00111, -0.00111, 0, 0, 1, -2, 0],
+  [-0.00057, -0.00057, 0, 0, 1, 2, 0],
+  [0.00056, 0.00056, 1, 1, 2, 0, 0],
+  [-0.00042, -0.00042, 0, 0, 3, 0, 0],
+  [0.00042, 0.00042, 1, 1, 0, 2, 0],
+  [0.00038, 0.00038, 1, 1, 0, -2, 0],
+  [-0.00024, -0.00024, 1, -1, 2, 0, 0],
+  [-0.00017, -0.00017, 0, 0, 0, 0, 1],
+  [-0.00007, -0.00007, 0, 2, 1, 0, 0],
+  [0.00004, 0.00004, 0, 0, 2, -2, 0],
+  [0.00004, 0.00004, 0, 3, 0, 0, 0],
+  [0.00003, 0.00003, 0, 1, 1, -2, 0],
+  [0.00003, 0.00003, 0, 0, 2, 2, 0],
+  [-0.00003, -0.00003, 0, 1, 1, 2, 0],
+  [0.00003, 0.00003, 0, -1, 1, 2, 0],
+  [-0.00002, -0.00002, 0, -1, 1, -2, 0],
+  [-0.00002, -0.00002, 0, 1, 3, 0, 0],
+  [0.00002, 0.00002, 0, 0, 4, 0, 0],
+]
+// Planetary arguments A1 to A14: [coefficient × 10⁶, A at k = 0, degrees per lunation].
+const PLANETARY_TERMS = [
+  [325, 299.77, 0.107408],
+  [165, 251.88, 0.016321],
+  [164, 251.83, 26.651886],
+  [126, 349.42, 36.412478],
+  [110, 84.66, 18.206239],
+  [62, 141.74, 53.303771],
+  [60, 207.14, 2.453732],
+  [56, 154.84, 7.30686],
+  [47, 34.52, 27.261239],
+  [42, 207.19, 0.121824],
+  [40, 291.34, 1.844379],
+  [37, 161.72, 24.198154],
+  [35, 239.56, 25.513099],
+  [23, 331.55, 3.592518],
+]
+
+/**
+ * The instant of lunar phase `k`, as a fractional day number (UTC). Whole `k` is a new moon and
+ * `k + 0.5` a full moon, counted in lunations from the new moon of January 6, 2000.
+ */
+function lunarPhase(k) {
+  const T = k / 1236.85
+  const mean =
+    2451550.09766 + SYNODIC_MONTH * k + 0.00015437 * T ** 2 - 0.00000015 * T ** 3 + 0.00000000073 * T ** 4
+  const E = 1 - 0.002516 * T - 0.0000074 * T ** 2
+  const M = rad(2.5534 + 29.1053567 * k - 0.0000014 * T ** 2 - 0.00000011 * T ** 3)
+  const Mp = rad(201.5643 + 385.81693528 * k + 0.0107582 * T ** 2 + 0.00001238 * T ** 3 - 0.000000058 * T ** 4)
+  const F = rad(160.7108 + 390.67050284 * k - 0.0016118 * T ** 2 - 0.00000227 * T ** 3 + 0.000000011 * T ** 4)
+  const Om = rad(124.7746 - 1.56375588 * k + 0.0020672 * T ** 2 + 0.00000215 * T ** 3)
+  const full = k % 1 !== 0
+  const lunar = LUNAR_TERMS.reduce(
+    (sum, [nc, fc, e, m, mp, f, om]) => sum + (full ? fc : nc) * E ** e * Math.sin(m * M + mp * Mp + f * F + om * Om),
+    0,
+  )
+  const planetary = PLANETARY_TERMS.reduce(
+    (sum, [c, a, rate], i) => sum + c * 1e-6 * Math.sin(rad(a + rate * k - (i === 0 ? 0.009173 * T ** 2 : 0))),
+    0,
+  )
+  const jde = mean + lunar + planetary
+  return jde - deltaT(2000 + k / 12.3685) / 86400 - 2440587.5
+}
+
+/** Lunar phase k as a day number in East Africa Time, fractional. */
+const lunarPhaseEAT = (k) => lunarPhase(k) + REFERENCE_OFFSET_HOURS / 24
+
+/** The new moon (whole k) at or before the start of day `n`, East Africa Time. */
+function newMoonBefore(n) {
+  let k = Math.floor((n - (2451550.1 - 2440587.5)) / SYNODIC_MONTH)
+  while (lunarPhaseEAT(k) > n) k--
+  while (lunarPhaseEAT(k + 1) <= n) k++
+  return k
+}
+
+/**
+ * New and full moons on days `first` to `last`, in order: { kind: 'new' | 'full', day, time },
+ * where `day` is the date in East Africa Time and `time` the instant as a Date.
+ */
+export function moonPhases(first, last) {
+  const phases = []
+  for (let k = newMoonBefore(first); ; k += 0.5) {
+    const t = lunarPhaseEAT(k)
+    const day = Math.floor(t)
+    if (day > last) return phases
+    if (day >= first) {
+      phases.push({ kind: k % 1 ? 'full' : 'new', day, time: new Date((t - REFERENCE_OFFSET_HOURS / 24) * DAY_MS) })
+    }
+  }
+}
+
+/**
+ * How far through its cycle the Moon is at noon East Africa Time on day `n`: 0 at new moon, 0.5 at
+ * full, approaching 1 at the next new moon. Each half is spread evenly between its two phases,
+ * which is close enough to draw the Moon's shape.
+ */
+export function moonAge(n) {
+  const t = n + 0.5
+  const k = newMoonBefore(t)
+  const [start, full, end] = [k, k + 0.5, k + 1].map(lunarPhaseEAT)
+  return t < full ? (0.5 * (t - start)) / (full - start) : 0.5 + (0.5 * (t - full)) / (end - full)
 }
