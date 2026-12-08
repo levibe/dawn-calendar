@@ -983,9 +983,10 @@ output {
 }
 
 .footer {
-  max-width: var(--page);
+  /* The content width rather than the page box, so the top rule lines up with the sections' text. */
+  width: min(100% - 2 * var(--gutter), var(--page) - 2 * var(--gutter));
   margin: clamp(var(--spacing-8), 10vw, var(--spacing-9)) auto 0;
-  padding: var(--spacing-6a) var(--gutter) var(--spacing-7a);
+  padding: var(--spacing-6a) 0 var(--spacing-7a);
   border-top: 3px solid var(--rule);
   font-size: 0.875rem;
   color: var(--dusk);
