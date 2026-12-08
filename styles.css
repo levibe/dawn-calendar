@@ -630,7 +630,7 @@ button:disabled {
   color: var(--dusk);
 }
 
-/* Before the today look, so a leap-week day that is today still gets the sun fill. */
+/* Before the today look, so a leap-week day or Year Day that is today still gets the sun fill. */
 .month td.is-extra,
 .extra-day,
 .swatch-extra {
@@ -650,6 +650,11 @@ button:disabled {
 .month td.is-today {
   position: relative;
   isolation: isolate;
+}
+
+/* A leap-week day that is today drops its hatching, which would show at the rounded fill's corners. */
+.month td.is-extra.is-today {
+  background: none;
 }
 
 .month td.is-today::before {
