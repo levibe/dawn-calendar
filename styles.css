@@ -575,7 +575,7 @@ button:disabled {
   grid-row: span 2;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 2.25rem; /* about as tall as the name and dates beside it */
+  font-size: 2rem; /* a touch shorter than the name and dates beside it */
   line-height: 1;
 }
 
