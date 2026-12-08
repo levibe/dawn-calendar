@@ -160,6 +160,10 @@ Phase 1, the transitional phase, keeps the calendar in step with the world's sev
 
 Switch in a year whose equinox day is a Monday, which comes every 5 to 11 years (2028, 2039, 2045, 2050…). Phase 1's New Year is then the equinox day itself, so both phases agree: no in-between days, no shortened month, and the week stays in step with the rest of the world until the first day outside the week. From then on, each Year Day and Leap Day moves the calendar's weekdays against the world's.
 
+### Acceptance
+
+New calendars tend to arrive with turning points: the French Republican calendar came with a revolution, and the Islamic calendar's year count was set about 16 years after the Hijra it starts from. The Dawn Calendar is meant to mark such a turning point, a new dawn: the arrival of artificial general intelligence, overcoming the polycrisis (climate, political and social crises at once), a new economic system, or all of the above. Acceptance is unlikely to come quickly. Support would grow slowly, as more people recognize that humanity has passed through a rite of passage; Phase 1 lets that support build without breaking the week, and Phase 2 waits until it is broad.
+
 ## Prior art
 
 Every part of this design has been used or proposed before; what is new is the combination.
@@ -199,7 +203,6 @@ The largest risk is Phase 2: days outside the week, like Year Day and Leap Day, 
 - [ ] **Phase 2 reference meridian.** Keep East Africa Time (UTC+3), or switch to local solar time on a chosen line of longitude, so that noon is when the Sun is highest: 37.5°E (exactly UTC+2:30) or Lake Turkana, about 36°E (UTC+2:24). Australia, home to one of the oldest living cultures, is another symbolic candidate.
 - [ ] **Final month names.** Settle the provisional list and alternates, weighing shorter names (Awe for Aspiration), or adopt the cosmic-story set instead.
 - [ ] **Rest-month accounting.** Report month 13 as a fifth period, or fold it into a 16-week Q4.
-- [ ] **Phase 2 trigger.** Define the level of adoption that starts the switch, and whether Phase 2 proceeds if objections to the broken week persist.
 
 ## Appendix: Gregorian equivalents
 
