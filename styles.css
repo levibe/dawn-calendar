@@ -433,6 +433,11 @@ main > .hero {
   gap: var(--spacing-4);
 }
 
+/* Set apart from the stepper it resets. */
+.year-nav .text-button {
+  margin-inline-start: var(--spacing-4);
+}
+
 .year-nav p {
   margin: 0;
   /* Fits the widest title in range, "Year −228" (108px), so the arrows never shift. */
