@@ -6,7 +6,7 @@
 
   --night: light-dark(#1b2140, #dcdfef); /* text; off-white in dark so it doesn't glare */
   --dusk: light-dark(#4b5383, #cdd1ef); /* secondary text */
-  --faint: light-dark(#626996, #cdd1ef); /* tiny reference numbers on --paper */
+  --faint: light-dark(#8187a8, #b6b9cc); /* the other calendar's date under each day: a quiet reference, APCA Lc 62 on --paper */
   --rule: light-dark(#7a7e92, #717697); /* thick section rules: dividers, so quieter than any control */
   --stroke: light-dark(#1b2140, #9aa0c5); /* control borders and the horizon line; dimmer than text in dark, APCA Lc 51 */
   --sky: light-dark(#eef0f7, #12152b); /* page */
@@ -616,7 +616,7 @@ button:disabled {
 }
 
 /* The Gregorian date under a Dawn date is a quiet reference: smaller and lighter than the Dawn day.
-   --faint keeps APCA Lc 75 on --paper (76 light, 77 dark); hatched days keep --dusk (Lc 76 light,
+   --faint sits at APCA Lc 62 on --paper in both themes; hatched days keep --dusk (Lc 76 light,
    79 dark, on the hatching's --sky stripe). */
 .month td .g,
 .extra-day .g {
