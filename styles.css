@@ -453,8 +453,9 @@ main > .hero {
 
 .year-nav p {
   margin: 0;
-  /* Fits the widest title in range, "Year −228" (108px), so the arrows never shift. */
-  min-width: calc(var(--spacing-9) + var(--spacing-4));
+  /* Fits every title through "Year −99"; the widest, "Year −228" (108px), nudges the arrows a few px. */
+  min-width: var(--spacing-9);
+  max-width: var(--spacing-10);
   text-align: center;
   font-family: var(--display);
   font-weight: 500;
@@ -843,7 +844,7 @@ label {
 
 input,
 select {
-  height: 2.75rem;
+  height: var(--spacing-7a);
   font: inherit;
   line-height: 1.2;
   color: var(--night);
