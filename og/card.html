@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  Source of og.png, the link-preview image. It reuses the site's tokens and horizon styles.
+  After changing it, render a fresh 1200×630 PNG from the repo root:
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+      --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=5000 \
+      --screenshot=og/og.png og/card.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The Dawn Calendar: link preview</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400&family=Unbounded:wght@500;700&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      :root {
+        color-scheme: light; /* previews don't follow the reader's theme */
+      }
+
+      body {
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        padding: 72px 72px 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 92px;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+
+      .tagline {
+        max-width: 960px;
+        margin: 32px 0 0;
+        text-wrap: balance;
+        font-size: 40px;
+        line-height: 1.4;
+      }
+
+      .horizon {
+        --sun-size: 72px;
+        --below-horizon: 72px;
+        margin: auto 0 0;
+      }
+
+      .segment {
+        font-size: 24px;
+        padding-top: 14px;
+      }
+
+      .sun-window {
+        width: calc(var(--sun-size) + 32px); /* room for the wider glow */
+      }
+
+      .sun {
+        animation: none;
+        border-width: 3px;
+        box-shadow: 0 0 0 10px color-mix(in srgb, var(--sun) 25%, transparent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>The Dawn Calendar</h1>
+    <p class="tagline">13 four-week months, so every date falls on the same weekday every year.</p>
+    <div class="horizon" aria-hidden="true">
+      <div class="segments">
+        <span class="segment q1">A</span><span class="segment q1">B</span><span class="segment q1">C</span>
+        <span class="segment q2">D</span><span class="segment q2">E</span><span class="segment q2">F</span>
+        <span class="segment q3">G</span><span class="segment q3">H</span><span class="segment q3">I</span>
+        <span class="segment q4">J</span><span class="segment q4">K</span><span class="segment q4">L</span>
+        <span class="segment rest">M</span>
+      </div>
+      <span class="sun-window" style="left: 3.85%"><span class="sun"></span></span>
+    </div>
+  </body>
+</html>
