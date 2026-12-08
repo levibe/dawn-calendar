@@ -1,6 +1,7 @@
 /* The year reads as one sunrise: quarters brighten from lavender to gold,
    and the rest month is the blue-grey before dawn. The page follows the system's
-   light or dark setting. Text pairs keep APCA Lc 75 (60 on bold) in both. */
+   light or dark setting. Text pairs keep APCA Lc 75 (60 on bold) in both, except --faint's quiet
+   cross-calendar dates (Lc 62). */
 :root {
   color-scheme: light dark;
 
