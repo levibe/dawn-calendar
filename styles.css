@@ -636,21 +636,33 @@ button:disabled {
   background: var(--hatch);
 }
 
-.month td.is-today,
+.month td.is-today::before,
 .extra-day.is-today,
 .swatch-today {
   background: var(--sun);
   box-shadow: inset 0 0 0 2px var(--sun-edge);
 }
 
+/* In the collapsed table a cell's box reaches halfway into the translucent row lines above and below
+   it, so a fill on the cell itself shows through them as pale strips. A layer inset to the padding box
+   stays clear of them. */
+.month td.is-today {
+  position: relative;
+  isolation: isolate;
+}
+
+.month td.is-today::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 4px;
+}
+
 .month td.is-today,
 .extra-day.is-today {
   font-weight: 600;
   color: var(--on-sun);
-}
-
-.month td.is-today {
-  border-radius: 4px;
 }
 
 .month td.is-today .g,
