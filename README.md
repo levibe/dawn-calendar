@@ -168,7 +168,7 @@ The leap week needs a convention too. On the calendar it is Mindfulness 29–35;
 
 The proposed convention:
 
-- Monthly reporting periods always match the four-week calendar months.
+- Each monthly reporting period covers days 1–28 of its month, so all thirteen are four weeks long.
 - The leap week belongs to the fiscal year but to no monthly reporting period.
 - Annual statements include every day of the year.
 - Comparable metrics disclose the effect of the extra week, as retailers do in 53-week years.

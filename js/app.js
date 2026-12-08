@@ -508,7 +508,14 @@ for (const radio of document.querySelectorAll('input[name="era"]')) {
 // A link to a closed question opens it, since not every browser opens <details> for a fragment:
 // links clicked on the page, and the page's own URL on load or Back and Forward.
 const openQuestion = (hash) => {
-  const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)))
+  if (!hash) return
+  let id
+  try {
+    id = decodeURIComponent(hash.slice(1))
+  } catch {
+    return // a malformed fragment such as #% names no question
+  }
+  const target = document.getElementById(id)
   if (target instanceof HTMLDetailsElement) target.open = true
 }
 document.addEventListener('click', (e) => openQuestion(e.target.closest('a[href^="#"]')?.hash))
@@ -590,7 +597,7 @@ matchMedia('(width > 44rem)').addEventListener('change', (e) => {
   if (e.matches && panel.matches(':popover-open')) panel.hidePopover()
 })
 
-// The sticky masthead wraps on narrow screens; scroll-padding-top in styles.css clears its height.
+// The sticky masthead changes height with the screen; scroll-padding-top in styles.css clears it.
 new ResizeObserver(([entry]) => {
   document.documentElement.style.setProperty('--masthead-height', `${entry.borderBoxSize[0].blockSize}px`)
 }).observe(document.querySelector('.masthead'))

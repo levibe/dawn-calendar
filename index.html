@@ -35,12 +35,12 @@
       so browsers fetch fresh copies instead of reusing cached ones. The import map points
       app.js's import of dawn.js at the versioned URL, and the preload fetches it alongside app.js.
     -->
-    <link rel="stylesheet" href="styles.css?v=36" />
+    <link rel="stylesheet" href="styles.css?v=37" />
     <script type="importmap">
-      { "imports": { "./js/dawn.js": "./js/dawn.js?v=36" } }
+      { "imports": { "./js/dawn.js": "./js/dawn.js?v=37" } }
     </script>
-    <link rel="modulepreload" href="js/dawn.js?v=36" />
-    <script type="module" src="js/app.js?v=36"></script>
+    <link rel="modulepreload" href="js/dawn.js?v=37" />
+    <script type="module" src="js/app.js?v=37"></script>
   </head>
   <body>
     <header class="masthead">
@@ -374,7 +374,7 @@
             It keeps the days of the Dawn week, Monday to Sunday, in step with the Gregorian week. A 364-day year is exactly 52 weeks, so each date falls on the same weekday every year. A
             single leap day would either move every date to a different weekday or pull the Dawn week out of line with
             the Gregorian one. A whole week keeps both: every date stays on its weekday, and a Dawn Monday is always a
-            Gregorian Monday. It goes at the end of Mindfulness, the rest month, so the 12 working months never change
+            Gregorian Monday. It goes at the end of Mindfulness, the closing month, so the 12 working months never change
             length. Business already works this way: ISO week-numbering years and retail calendars add a 53rd week every
             5 or 6 years. The equinox-aligned model replaces the leap week with Year Day and Leap Day: they sit outside
             the week, and each year starts on the equinox day itself.

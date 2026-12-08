@@ -78,8 +78,8 @@
   box-sizing: border-box;
 }
 
-/* Clear the sticky masthead, which wraps to two or three rows on narrow screens: app.js keeps
-   --masthead-height in step with it. */
+/* Clear the sticky masthead, which takes two rows below 72rem and can grow on the narrowest phones:
+   app.js keeps --masthead-height in step with it. */
 html {
   scroll-padding-top: calc(var(--masthead-height, var(--spacing-8)) + var(--spacing-5a));
 }
@@ -308,9 +308,15 @@ main > section {
    The proposal link stays in the row, shortened to fit beside the icon-only button. */
 @media (width <= 44rem) {
   .masthead {
-    grid-template-columns: 1fr auto auto;
+    /* minmax(0, …) lets the wordmark's track shrink below its one-line width, so on the narrowest
+       phones the wordmark wraps instead of pushing the Settings button off screen. */
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas: 'mark link button';
     column-gap: var(--spacing-4a);
+  }
+
+  .wordmark {
+    white-space: normal;
   }
 
   .long-label {
@@ -1198,6 +1204,11 @@ output {
 
   .switch label:has(input:focus-visible) {
     outline-color: CanvasText;
+  }
+
+  /* Forced colors drop the open button's background and shadow, so outline it instead. */
+  .masthead:has(.masthead-controls:popover-open) .settings-button {
+    outline: 2px solid Highlight;
   }
 
   .segment.is-current {
