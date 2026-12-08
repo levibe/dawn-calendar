@@ -259,7 +259,8 @@ main > .hero {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--spacing-4) clamp(var(--spacing-6), 4vw, var(--spacing-7a));
+  /* The code's 0.8 line-height leaves no room under its glyphs, so a wrapped row needs a real gap. */
+  gap: var(--spacing-6) clamp(var(--spacing-6), 4vw, var(--spacing-7a));
 }
 
 .today-code {
@@ -555,7 +556,7 @@ button:disabled {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: var(--spacing-3);
+  column-gap: var(--spacing-4a);
 }
 
 .month .letter {
