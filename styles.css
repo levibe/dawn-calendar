@@ -246,12 +246,27 @@ main > section {
   font-size: 0.875rem;
 }
 
-@media (max-width: 40rem) {
+/* The phase names don't fit on one row beside the wordmark and proposal link. */
+@media (max-width: 47rem) {
   .phase-switch label span {
     display: none;
   }
-  .proposal-link {
-    margin-left: 0;
+}
+
+/* Too narrow for one row: the wordmark and proposal link share the top row, and a zero-height break
+   puts the switch on the row below. The break works because the switch is the only ordered child:
+   keep that in mind when adding to the masthead. */
+@media (max-width: 37.5rem) {
+  .masthead {
+    gap: var(--spacing-2) var(--spacing-4); /* rows sit two gaps apart, either side of the break */
+    padding-block: var(--spacing-4);
+  }
+  .masthead::after {
+    content: '';
+    flex-basis: 100%;
+  }
+  .phase-switch {
+    order: 1;
   }
 }
 
