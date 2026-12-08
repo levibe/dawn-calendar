@@ -203,7 +203,7 @@ The largest risk is Phase 2: days outside the week, like Year Day and Leap Day, 
 - [ ] **Phase 2 reference meridian.** Keep East Africa Time (UTC+3), or switch to local solar time on a chosen line of longitude, so that noon is when the Sun is highest: 37.5°E (exactly UTC+2:30) or Lake Turkana, about 36°E (UTC+2:24). Australia, home to one of the oldest living cultures, is another symbolic candidate.
 - [ ] **Final month names.** Settle the provisional list and alternates, weighing shorter names (Awe for Aspiration), or adopt the cosmic-story set instead.
 - [ ] **Rest-month accounting.** Report month 13 as a fifth period, or fold it into a 16-week Q4.
-- [ ] **Phase 2 trigger.** Define the level of adoption that starts the switch, and whether Phase 2 proceeds if objections to the broken week persist. If acceptance follows a recognized turning point ([see Acceptance](#acceptance)), the trigger may be that recognition rather than a share of users.
+- [ ] **Phase 2 trigger.** Define the level of adoption that starts the switch, and whether Phase 2 proceeds if objections to the broken week persist. If acceptance follows a recognized turning point ([see Acceptance](#acceptance)), broad recognition of that turning point may be a better measure than a share of users; either way, Phase 2 waits for broad support.
 
 ## Appendix: Gregorian equivalents
 
