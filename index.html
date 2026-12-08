@@ -54,6 +54,7 @@
     </header>
 
     <main id="top">
+      <h1 class="visually-hidden">The Dawn Calendar</h1>
       <section class="hero" aria-labelledby="today-label today-code">
         <p class="today-label" id="today-label">Today</p>
         <div class="hero-date">
@@ -210,7 +211,7 @@
             <h3>From a Gregorian date</h3>
             <label for="greg-input">Date</label>
             <input type="date" id="greg-input" required />
-            <output id="greg-out" for="greg-input"></output>
+            <output id="greg-out" for="greg-input" aria-live="off"></output>
           </form>
           <form class="pane" id="from-dawn">
             <h3>From a Dawn date</h3>
@@ -228,7 +229,7 @@
                 <input type="number" id="dawn-year" />
               </div>
             </div>
-            <output id="dawn-out" for="dawn-month dawn-day dawn-year"></output>
+            <output id="dawn-out" for="dawn-month dawn-day dawn-year" aria-live="off"></output>
           </form>
         </div>
 
@@ -239,8 +240,10 @@
           </p>
           <label for="birth-input">Date of birth</label>
           <input type="date" id="birth-input" />
-          <output id="birth-out" for="birth-input"></output>
+          <output id="birth-out" for="birth-input" aria-live="off"></output>
         </form>
+        <!-- The outputs above stay quiet; each form announces its own result here. -->
+        <p id="announcer" class="visually-hidden" role="status"></p>
       </section>
 
       <section class="faq" aria-labelledby="faq-heading">

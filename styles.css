@@ -14,6 +14,8 @@
   --paper: light-dark(#ffffff, #1c2140); /* cards and fields */
   --raised: light-dark(#ffffff, #2c3258); /* the switch's chosen option */
   --shadow: light-dark(color-mix(in srgb, #1b2140 20%, transparent), rgb(0 0 0 / 0.5));
+  /* The chosen option's edge, APCA Lc 49 light and 62 dark against the track, plus its drop shadow. */
+  --switch-choice: 0 0 0 1px var(--faint), 0 1px 2px var(--shadow);
   --sun: #f0a63a;
   --sun-edge: #b86a00; /* ring around the sun and today */
   --on-sun: #1b2140; /* text on the sun fill, dark in both themes */
@@ -76,8 +78,10 @@
   box-sizing: border-box;
 }
 
+/* Clear the sticky masthead, which wraps to two or three rows on narrow screens: app.js keeps
+   --masthead-height in step with it. */
 html {
-  scroll-padding-top: var(--spacing-8a);
+  scroll-padding-top: calc(var(--masthead-height, var(--spacing-8)) + var(--spacing-5a));
 }
 
 body {
@@ -196,8 +200,9 @@ main > section {
 }
 
 .switch label:has(input:checked) {
+  color: var(--night);
   background: var(--raised);
-  box-shadow: 0 1px 2px var(--shadow);
+  box-shadow: var(--switch-choice);
 }
 
 /* Where anchor positioning is supported, one highlight slides to the chosen
@@ -218,7 +223,7 @@ main > section {
     left: anchor(left);
     border-radius: 999px;
     background: var(--raised);
-    box-shadow: 0 1px 2px var(--shadow);
+    box-shadow: var(--switch-choice);
     transition:
       left 0.25s ease,
       right 0.25s ease;
@@ -645,10 +650,6 @@ button:disabled {
   padding-bottom: var(--spacing-1);
 }
 
-.month abbr {
-  text-decoration: none;
-}
-
 .month td {
   padding: var(--spacing-2) 0;
   text-align: center;
@@ -669,7 +670,7 @@ button:disabled {
 .extra-day .g {
   display: block;
   margin-top: var(--spacing-1);
-  font-size: 0.5625rem;
+  font-size: 0.6875rem;
   color: var(--faint);
 }
 
@@ -1061,3 +1062,52 @@ output {
   max-width: var(--measure);
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Forced colors                                                       */
+
+/* Windows high contrast drops backgrounds and shadows, so redraw the cues that rely on them. */
+@media (forced-colors: active) {
+  .switch::before {
+    display: none;
+  }
+
+  .switch label:has(input:checked),
+  .switch label:has(input:checked) span {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .switch label:has(input:focus-visible) {
+    outline-color: CanvasText;
+  }
+
+  .segment.is-current {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+
+  .month td.is-today::before,
+  .swatch-today {
+    border: 2px solid Highlight;
+  }
+
+  /* An outline, not a border, so today's chip stays the size of the one beside it. */
+  .extra-day.is-today {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .month td.is-extra {
+    outline: 1px dashed CanvasText;
+    outline-offset: -1px;
+  }
+
+  .month td.is-equinox::after,
+  .month td.is-today.is-equinox::after,
+  .swatch-equinox {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
