@@ -435,10 +435,13 @@ main > .hero {
 
 .year-nav p {
   margin: 0;
-  min-width: var(--spacing-9a);
+  /* Fits the widest title in range, "Year −228" (108px), so the arrows never shift. */
+  min-width: calc(var(--spacing-9) + var(--spacing-4));
   text-align: center;
   font-family: var(--display);
   font-weight: 500;
+  /* The display face's narrow space let "Year −2" read as "Year-2". */
+  word-spacing: 0.25em;
 }
 
 button {
