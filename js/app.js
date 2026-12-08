@@ -84,7 +84,8 @@ function flagField(input, out = null) {
 
 // The outputs stay quiet, since one form's input rewrites both converter outputs and a model change
 // rewrites all three. Each form reads out only its own result through this one status region, once
-// typing pauses, so a half-typed year like "-" isn't read out as an error. Emptying the region first
+// typing pauses, so a half-typed year like "-" isn't read out as an error. The year arrows read out
+// their own section's new year here too, so a model or era change doesn't read both. Emptying the region first
 // lets a repeated message be read again.
 let announceTimer
 const announce = (el) => {
@@ -366,9 +367,18 @@ function renderMoon() {
   $('moon-legend-extra').hidden = !extraLabel
   $('moon-legend-extra-label').textContent = extraLabel
 
+  // The full moon and today read out as dates; the other discs are decoration, so a row doesn't read
+  // out 28 dates before its "Full on" cell.
+  const dawnDate = (n) => {
+    const d = toDawn(n, model)
+    return d.special ? dayName(d) : `${MONTHS[d.month - 1]} ${d.day}`
+  }
   const disc = (n) => {
-    const classes = ['moon-day', fulls.includes(n) && 'is-full', n === TODAY && 'is-today'].filter(Boolean)
-    return `<span class="${classes.join(' ')}">${moonDisc(moonAge(n))}</span>`
+    const isFull = fulls.includes(n)
+    const isToday = n === TODAY
+    const classes = ['moon-day', isFull && 'is-full', isToday && 'is-today'].filter(Boolean)
+    const label = (isFull || isToday) && `${greg ? '' : `${dawnDate(n)}, `}${fmt('long', n)}${isFull ? ', full moon' : ''}${isToday ? ', today' : ''}`
+    return `<span class="${classes.join(' ')}">${label ? srOnly(label) : ''}${moonDisc(moonAge(n))}</span>`
   }
   // `columns` keeps short Gregorian months on the same 31-day grid as long ones.
   const week = (first, days, extra, columns = days) =>
@@ -399,7 +409,7 @@ function renderMoon() {
       const { year: gYear, month } = fromDayNumber(first)
       // "Mar 2026" on screen, "March 2026" to screen readers; phones show the year only on the first row and January.
       const name = `<span class="visually-hidden">${fmt('monthYear', first)}</span><span aria-hidden="true">${gYear}</span>`
-      const cls = i === 0 || month === 1 ? 'plain has-year' : 'plain'
+      const cls = i === 0 || month === 1 ? 'plain shows-name' : 'plain'
       // A wider gap before each Gregorian quarter.
       return row(cls, fmt('monthShort', first), name, week(first, days, false, 31), first, days, i > 0 && month % 3 === 1)
     })
@@ -415,7 +425,7 @@ function renderMoon() {
     if (model === 'equinox') {
       const days = length - 364
       const name = days === 2 ? 'Leap Day and Year Day' : 'Year Day'
-      rows.push(row('rest', '', name, week(start + 364, days, true), start + 364, days))
+      rows.push(row('rest shows-name', '', name, week(start + 364, days, true), start + 364, days))
     }
   }
 
@@ -443,11 +453,14 @@ function renderMoon() {
   const counts = months.map(([name, first, days]) => [name, fullsIn(first, days).length])
   const none = counts.filter(([, c]) => c === 0).map(([name]) => `${name} has none.`)
   const two = counts.filter(([, c]) => c === 2).map(([name]) => (greg ? `${name} has two: a blue moon.` : `${name} has two.`))
+  // Aligned to the equinox, a full moon can fall on Leap Day or Year Day, outside every month.
+  const outside = greg ? [] : fulls.filter((n) => n >= start + 364).map((n) => `One falls on ${dayName(toDawn(n, model))}.`)
   $('moon-span').textContent = [
     greg ? `${range}: ${fulls.length} full moons.` : `${fulls.length} full moons.`,
     ...none,
     ...two,
     !none.length && !two.length && 'Every month has one.',
+    ...outside,
   ]
     .filter(Boolean)
     .join(' ')
@@ -675,6 +688,7 @@ function wireYearNav(nav, key, render) {
     $(id).addEventListener('click', () => {
       state[key] += step
       render()
+      announce($(`${nav}-title`))
       // At either end of the range the arrow disables itself, which would drop keyboard focus to the page.
       if ($(id).disabled) $(otherId).focus()
     })
@@ -682,6 +696,7 @@ function wireYearNav(nav, key, render) {
   $(`${nav}-today`).addEventListener('click', () => {
     state[key] = state.today.startYear
     render()
+    announce($(`${nav}-title`))
     // The button just hid itself; keep keyboard focus in the year controls.
     $($(`${nav}-next`).disabled ? `${nav}-prev` : `${nav}-next`).focus()
   })

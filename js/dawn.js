@@ -1,7 +1,8 @@
 // Calendar math for the Dawn Calendar (see README.md for the rules).
 //
 // Dates are civil "day numbers": whole days counted from 1970-01-01, so time
-// zones only matter in one place, the equinox noon rule.
+// zones only matter where an instant becomes a date: the equinox noon rule and
+// the Moon's phases, both in East Africa Time.
 
 export const MONTHS = [
   'Aspiration',

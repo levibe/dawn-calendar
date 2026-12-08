@@ -1136,6 +1136,11 @@ button:disabled {
     min-width: 1.25em;
   }
 
+  /* Leap Day and Year Day have no letter; their name stands alone. */
+  .moon-table .letter:empty {
+    display: none;
+  }
+
   /* Too cramped to read at this size; the weeks still show as groups of seven. */
   .moon-table thead .moon-weeks {
     display: none;
@@ -1155,15 +1160,18 @@ button:disabled {
     gap: 1px;
   }
 
-  /* Gregorian rows name their year where it changes, under the month. */
-  .moon-table .has-year .name {
+  /* Gregorian rows name their year where it changes, under the month, and Leap Day and Year Day
+     keep their name. It wraps a word to a line rather than widen the column for every row. */
+  .moon-table .shows-name .name {
     display: block;
+    width: min-content;
     font-size: 0.6875rem;
     line-height: 1;
+    white-space: normal;
   }
 
   /* Otherwise letters only: the full name stays for screen readers. */
-  .moon-table th:not(.has-year) .name {
+  .moon-table th:not(.shows-name) .name {
     position: absolute;
     width: 1px;
     height: 1px;
