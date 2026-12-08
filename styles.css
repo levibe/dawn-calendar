@@ -78,8 +78,8 @@
   box-sizing: border-box;
 }
 
-/* Clear the sticky masthead, which wraps to two or three rows on narrow screens: app.js keeps
-   --masthead-height in step with it. */
+/* Clear the sticky masthead, which takes two rows below 72rem and can grow on the narrowest phones:
+   app.js keeps --masthead-height in step with it. */
 html {
   scroll-padding-top: calc(var(--masthead-height, var(--spacing-8)) + var(--spacing-5a));
 }
@@ -148,12 +148,15 @@ main > section {
 /* ------------------------------------------------------------------ */
 /* Masthead                                                            */
 
+/* Three columns: the wordmark and proposal link share the spare width equally, so the switches between
+   them sit at the true centre. Where they don't fit on one row, the switches drop to a row of their own. */
 .masthead {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'mark controls link';
   align-items: center;
   gap: var(--spacing-4a) var(--spacing-6a);
   padding: var(--spacing-4a) var(--gutter);
@@ -163,6 +166,9 @@ main > section {
 }
 
 .wordmark {
+  grid-area: mark;
+  justify-self: start;
+  white-space: nowrap;
   font-family: var(--display);
   font-weight: 700;
   font-size: 0.95rem;
@@ -188,10 +194,6 @@ main > section {
   font-size: 0.875rem;
   cursor: pointer;
   white-space: nowrap;
-}
-
-.phase-switch label span {
-  color: var(--night);
 }
 
 .switch input {
@@ -246,17 +248,143 @@ main > section {
   outline: 3px solid var(--sun-deep);
 }
 
+.masthead-controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-5) var(--spacing-6);
+  /* A popover only on phones: elsewhere, undo the browser's popover styles so it sits in the header. */
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+  background: none;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+/* Names what each switch controls, set like the hero's "Today" label. */
+.control-label {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dusk);
+}
+
 .proposal-link {
-  margin-left: auto;
+  grid-area: link;
+  justify-self: end;
+  white-space: nowrap;
   font-size: 0.875rem;
 }
 
-@media (max-width: 40rem) {
-  .phase-switch label span {
+.settings-button,
+.short-label {
+  display: none;
+}
+
+@media (max-width: 72rem) {
+  .masthead {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'mark link'
+      'controls controls';
+  }
+}
+
+/* Phones: too narrow for the switches side by side, so the header is one row, and the Settings button
+   opens them in a panel just below it. The popover API handles opening, Escape and tapping outside.
+   The proposal link stays in the row, shortened to fit beside the icon-only button. */
+@media (width <= 44rem) {
+  .masthead {
+    /* minmax(0, …) lets the wordmark's track shrink below its one-line width, so on the narrowest
+       phones the wordmark wraps instead of pushing the Settings button off screen. */
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'mark link button';
+    column-gap: var(--spacing-4a);
+  }
+
+  .wordmark {
+    white-space: normal;
+  }
+
+  .long-label {
     display: none;
   }
-  .proposal-link {
-    margin-left: 0;
+
+  .short-label {
+    display: inline;
+  }
+
+  .settings-button {
+    grid-area: button;
+    display: grid;
+    place-items: center;
+    width: var(--spacing-7);
+    height: var(--spacing-7);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--night) 8%, transparent);
+    color: var(--night);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .settings-button svg {
+    width: var(--spacing-5);
+    height: var(--spacing-5);
+    fill: var(--night);
+    stroke: var(--night);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  /* While the panel is open, the button looks like a switch's chosen option. */
+  .masthead:has(.masthead-controls:popover-open) .settings-button {
+    background: var(--raised);
+    box-shadow: var(--switch-choice);
+  }
+
+  .masthead-controls:not(:popover-open) {
+    display: none;
+  }
+
+  /* In the top layer, so it is placed against the viewport, just under the header. */
+  .masthead-controls:popover-open {
+    position: fixed;
+    inset: calc(var(--masthead-height, var(--spacing-8)) + var(--spacing-2)) var(--spacing-4a) auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-5);
+    padding: var(--spacing-5);
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--night) 15%, transparent);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px var(--shadow);
+  }
+
+  .masthead-controls .switch label {
+    padding-inline: var(--spacing-4a);
+  }
+
+  /* In the panel each label sits above its switch. */
+  .masthead-controls .control {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
   }
 }
 
@@ -272,7 +400,7 @@ main > .hero {
   flex-wrap: wrap;
   align-items: flex-end;
   --hero-gap: clamp(var(--spacing-6), 4vw, var(--spacing-7a));
-  --text-min: 18rem; /* the text column's narrowest width beside the code */
+  --text-min: var(--spacing-11a); /* the text column's narrowest width beside the code, wide enough for the era note */
   gap: var(--spacing-6) var(--hero-gap);
   container-type: inline-size;
 }
@@ -307,15 +435,17 @@ main > .hero {
 
   /* Below the width where 7rem and the text fit side by side, the text drops under the code, so the
      code sizes from the full row again, shrinking past 7rem only on the narrowest phones. */
-  @container (width < 40rem) {
+  @container (width < 45rem) {
     .today-code {
       font-size: clamp(min(7rem, 100cqi / 2.9), 26cqi, 100cqi / 2.9);
     }
   }
 }
 
+/* Grows into the space beside the code, and wraps below it only when less than --text-min is left. */
 .today-text {
   flex: 1 1 var(--text-min);
+  max-width: var(--measure);
   padding-bottom: var(--spacing-3);
 }
 
@@ -1062,6 +1192,22 @@ output {
   max-width: var(--measure);
 }
 
+.why-intro {
+  max-width: var(--wide-measure);
+  margin: 0 0 var(--spacing-7a);
+}
+
+/* Which side of the calendar each problem is about, set like the hero's "Today" label. */
+.problems .dimension {
+  margin-bottom: var(--spacing-3);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dusk);
+}
+
 
 /* ------------------------------------------------------------------ */
 /* Forced colors                                                       */
@@ -1081,6 +1227,11 @@ output {
 
   .switch label:has(input:focus-visible) {
     outline-color: CanvasText;
+  }
+
+  /* Forced colors drop the open button's background and shadow, so outline it instead. */
+  .masthead:has(.masthead-controls:popover-open) .settings-button {
+    outline: 2px solid Highlight;
   }
 
   .segment.is-current {

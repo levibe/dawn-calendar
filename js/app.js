@@ -24,6 +24,8 @@ import {
   isLeapWeek,
   formatYear,
   yearName,
+  eraYear,
+  fromEraYear,
 } from './dawn.js'
 
 const $ = (id) => document.getElementById(id)
@@ -52,8 +54,9 @@ let TODAY = localToday()
 const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value
 
 const state = {
-  phase: Number(checked('phase')),
-  today: null, // TODAY as a Dawn date in the current phase, set by renderAll
+  model: checked('model'), // 'week' (continuous week) or 'equinox' (equinox aligned)
+  era: checked('era'), // how years are numbered: 'dawn' or 'human'
+  today: null, // TODAY as a Dawn date in the current model, set by renderAll
   gridYear: null,
   convertDay: TODAY,
   show: checked('show'),
@@ -75,7 +78,7 @@ function flagField(input, out = null) {
   }
 }
 
-// The outputs stay quiet, since one form's input rewrites both converter outputs and a phase change
+// The outputs stay quiet, since one form's input rewrites both converter outputs and a model change
 // rewrites all three. Each form reads out only its own result through this one status region, once
 // typing pauses, so a half-typed year like "-" isn't read out as an error. Emptying the region first
 // lets a repeated message be read again.
@@ -112,7 +115,7 @@ function readDate(input, out) {
     return null
   }
   if (!input.validity.valid) {
-    const [first, last] = dayRange(state.phase)
+    const [first, last] = dayRange(state.model)
     showError(out, `Choose a date from ${fmt('medium', first)} to ${fmt('medium', last)}.`)
     flagField(input, out)
     return null
@@ -122,7 +125,7 @@ function readDate(input, out) {
 
 /** Every change to the converter's date goes through here, so it stays inside the covered range. */
 function setConvertDay(n) {
-  const [first, last] = dayRange(state.phase)
+  const [first, last] = dayRange(state.model)
   state.convertDay = Math.min(Math.max(n, first), last)
 }
 
@@ -135,35 +138,36 @@ function renderHero() {
   const d = state.today
   $('today-code').textContent = code(d)
   // longName() in two unbreakable halves, so a narrow column breaks only after the comma.
-  const name = longName(d)
+  const name = longName(d, state.era)
   const comma = name.indexOf(', ') + 1
   const halves = [name.slice(0, comma), name.slice(comma + 1)].map((text) =>
     Object.assign(document.createElement('span'), { textContent: text }),
   )
   $('today-long').replaceChildren(halves[0], ' ', halves[1])
   $('today-greg').textContent = fmt('long', TODAY)
+  renderEraNote()
   $('today-note').textContent = d.special
     ? 'Today sits outside the week: it belongs to no month and no weekday.'
     : isLeapWeek(d)
       ? 'This is the leap week, which comes every 5 or 6 years.'
       : `The ${ordinal(d.day)} of every month is always a ${WEEKDAYS[d.weekday]}.`
 
-  // Phase 2 moves New Year to the equinox day, so say why today's date and weekday changed.
-  // Phases that start a year together can still part at its end: Phase 2's Year Day or Leap Day can fall
-  // after Phase 1 has begun its next year, so compare today's dates, not just the New Years.
-  const ny1 = newYear(d.startYear, 1)
-  const ny2 = newYear(d.startYear, 2)
-  const p1 = toDawn(TODAY, 1)
-  $('phase-note').hidden = state.phase !== 2
-  $('phase-note').textContent =
-    p1.year === d.year && code(p1) === code(d)
-      ? `Both phases start this year on ${fmt('weekdayMonthDay', ny2)}, so the dates match.`
-      : ny1 === ny2
-        ? `Both phases start this year on ${fmt('weekdayMonthDay', ny2)}, but Phase 1 is already in its next year, so today is ${code(d)} rather than ${code(p1)}.`
-        : `In Phase 2 the year starts on the equinox day, ${fmt('weekdayMonthDay', ny2)}, instead of the nearest Monday, ${fmt('monthDay', ny1)}, so today is ${code(d)} rather than ${code(p1)}, and the Dawn week runs on its own.`
+  // The equinox-aligned model moves New Year to the equinox day, so say why today's date and weekday changed.
+  // Models that start a year together can still part at its end: the equinox-aligned Year Day or Leap Day can
+  // fall after the continuous-week model has begun its next year, so compare today's dates, not just the New Years.
+  const nyWeek = newYear(d.startYear, 'week')
+  const nyEquinox = newYear(d.startYear, 'equinox')
+  const w = toDawn(TODAY, 'week')
+  $('model-note').hidden = state.model !== 'equinox'
+  $('model-note').textContent =
+    w.year === d.year && code(w) === code(d)
+      ? `Both models start this year on ${fmt('weekdayMonthDay', nyEquinox)}, so the dates match.`
+      : nyWeek === nyEquinox
+        ? `Both models start this year on ${fmt('weekdayMonthDay', nyEquinox)}, but the continuous week is already in its next year, so today is ${code(d)} rather than ${code(w)}.`
+        : `Aligned to the equinox, the year starts on the equinox day, ${fmt('weekdayMonthDay', nyEquinox)}, instead of the nearest Monday, ${fmt('monthDay', nyWeek)}, so today is ${code(d)} rather than ${code(w)}, and the Dawn week runs on its own.`
 
   // Horizon: 13 equal months, the sun at today's position.
-  const length = yearLength(d.startYear, state.phase)
+  const length = yearLength(d.startYear, state.model)
   const position = (d.dayOfYear - 0.5) / length
   const segments = MONTHS.map((name, i) => {
     const current = d.month === i + 1 ? ' is-current' : ''
@@ -177,6 +181,16 @@ function renderHero() {
     <span class="horizon-label">New Year at the March equinox</span>`
 }
 
+// What the chosen era counts from, under today's date, where a year first appears. Fixed text, so
+// innerHTML is safe here.
+function renderEraNote() {
+  const about = '<a href="#years-faq">About year numbering</a>'
+  $('era-note').innerHTML = {
+    dawn: `Years count from 2028, a provisional date for the arrival of AGI. ${about}`,
+    human: `Years count from 10,000 BCE, near the beginnings of farming. ${about}`,
+  }[state.era]
+}
+
 function ordinal(n) {
   const s = ['th', 'st', 'nd', 'rd']
   const v = n % 100
@@ -188,17 +202,17 @@ function ordinal(n) {
 
 function renderYear() {
   const Y = state.gridYear
-  const { phase } = state
-  const start = newYear(Y, phase)
-  const length = yearLength(Y, phase)
-  const long = isLongYear(Y, phase)
+  const { model } = state
+  const start = newYear(Y, model)
+  const length = yearLength(Y, model)
+  const long = isLongYear(Y, model)
   const year = dawnYear(Y)
   // This year's equinox day can fall just before New Year, and next year's
   // at the end of Mindfulness, so mark both.
   const equinoxes = [equinoxDay(Y), equinoxDay(Y + 1)]
 
-  $('year-title').textContent = yearName(year)
-  const extras = phase === 1 ? (long ? 'a leap week' : '') : long ? 'Year Day and Leap Day' : 'Year Day'
+  $('year-title').textContent = yearName(year, state.era)
+  const extras = model === 'week' ? (long ? 'a leap week' : '') : long ? 'Year Day and Leap Day' : 'Year Day'
   $('year-span').textContent =
     `${fmt('medium', start)} to ${fmt('medium', start + length - 1)}: ${length} days` +
     (extras ? `, including ${extras}.` : '.')
@@ -223,7 +237,7 @@ function renderYear() {
 
   const monthTable = (m) => {
     const first = start + (m - 1) * 28
-    const days = monthLength(Y, m, phase)
+    const days = monthLength(Y, m, model)
     let rows = ''
     for (let w = 0; w * 7 < days; w++) {
       rows += '<tr>'
@@ -240,8 +254,11 @@ function renderYear() {
   }
 
   const outsideWeek = () => {
-    if (phase !== 2) return ''
-    const days = [['Leap Day', fromDawn(year, 'leap-day', null, 2)], ['Year Day', fromDawn(year, 'year-day', null, 2)]]
+    if (model !== 'equinox') return ''
+    const days = [
+      ['Leap Day', fromDawn(year, 'leap-day', null, model)],
+      ['Year Day', fromDawn(year, 'year-day', null, model)],
+    ]
     return `<div class="outside-week">${days
       .filter(([, n]) => n !== null)
       .map(
@@ -271,7 +288,7 @@ function renderYear() {
       const classes = ['is-outside', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
       return `<td class="${classes.join(' ')}">${srOnly(fmt('long', n) + suffix)}<span class="gday" aria-hidden="true">${day}</span><span class="dcode" aria-hidden="true">&nbsp;</span></td>`
     }
-    const d = toDawn(n, phase)
+    const d = toDawn(n, model)
     const classes = [(d.special || isLeapWeek(d)) && 'is-extra', isToday && 'is-today', isEquinox && 'is-equinox'].filter(Boolean)
     const label = `${fmt('long', n)}, ${dayName(d)}${isLeapWeek(d) ? ', leap week' : ''}${suffix}`
     return `<td class="${classes.join(' ')}">${srOnly(label)}<span class="gday" aria-hidden="true">${day}</span><span class="dcode" aria-hidden="true">${code(d)}</span></td>`
@@ -305,18 +322,18 @@ function renderYear() {
     state.show === 'greg'
       ? gregMonths().map(gregMonth).join('')
       : [1, 2, 3, 4].map((q) => column(`Q${q}`, '12 weeks', `q${q}`, [q * 3 - 2, q * 3 - 1, q * 3])).join('') +
-        column('Rest', `${monthLength(Y, 13, phase) / 7} weeks`, 'rest', [13], outsideWeek())
+        column('Rest', `${monthLength(Y, 13, model) / 7} weeks`, 'rest', [13], outsideWeek())
 }
 
 // ---------------------------------------------------------------------------
 // Converter
 
 function describe(dawn) {
-  const parts = [`<strong class="out-code">${code(dawn)}</strong>`, `<span class="out-long">${longName(dawn)}</span>`]
+  const parts = [`<strong class="out-code">${code(dawn)}</strong>`, `<span class="out-long">${longName(dawn, state.era)}</span>`]
   let note
   if (dawn.special) note = 'Outside the week: no month and no weekday.'
-  else if (state.phase === 1) note = `${WEEKDAYS[dawn.weekday]}, as in the Gregorian calendar.`
-  else note = `${WEEKDAYS[dawn.weekday]} in the Dawn week. In Phase 2 the week can differ from today's.`
+  else if (state.model === 'week') note = `${WEEKDAYS[dawn.weekday]}, as in the Gregorian calendar.`
+  else note = `${WEEKDAYS[dawn.weekday]} in the Dawn week. Aligned to the equinox, the week can differ from today's.`
   if (isLeapWeek(dawn)) note += ' This day is in the leap week.'
   parts.push(`<span class="out-note">${note}</span>`)
   return parts.join('')
@@ -324,19 +341,19 @@ function describe(dawn) {
 
 const isSpecialDay = (monthValue) => monthValue === 'leap-day' || monthValue === 'year-day'
 
-/** Month options change with the phase: Phase 2 adds Leap Day and Year Day. */
+/** Month options change with the model: the equinox-aligned model adds Leap Day and Year Day. */
 function fillMonthSelect() {
   const select = $('dawn-month')
   const value = select.value
   const options = MONTHS.map((name, i) => `<option value="${i + 1}">${name[0]}: ${name}</option>`)
-  if (state.phase === 2) options.push('<option value="leap-day">Leap Day</option>', '<option value="year-day">Year Day</option>')
+  if (state.model === 'equinox') options.push('<option value="leap-day">Leap Day</option>', '<option value="year-day">Year Day</option>')
   select.innerHTML = options.join('')
   if ([...select.options].some((o) => o.value === value)) select.value = value
 }
 
 function renderConverter({ fromDawnForm = false } = {}) {
   const n = state.convertDay
-  const dawn = toDawn(n, state.phase)
+  const dawn = toDawn(n, state.model)
   for (const id of CONVERTER_FIELDS) flagField($(id))
   $('greg-input').value = isoDate(n)
   $('greg-out').innerHTML = describe(dawn)
@@ -345,7 +362,7 @@ function renderConverter({ fromDawnForm = false } = {}) {
     $('dawn-month').value = dawn.special ?? String(dawn.month)
     // Year Day and Leap Day have no day number; the field keeps its last value, disabled.
     if (!dawn.special) $('dawn-day').value = dawn.day
-    $('dawn-year').value = dawn.year
+    $('dawn-year').value = eraYear(dawn.year, state.era)
   }
   $('dawn-day').disabled = isSpecialDay($('dawn-month').value)
   $('dawn-out').innerHTML = `<strong class="out-greg">${fmt('long', n)}</strong>`
@@ -357,20 +374,22 @@ function readDawnForm() {
   const special = isSpecialDay(monthValue)
   const month = special ? monthValue : Number(monthValue)
   const day = special ? null : $('dawn-day').valueAsNumber
-  const year = $('dawn-year').valueAsNumber
+  const { era } = state
+  const yearInput = $('dawn-year').valueAsNumber
+  const year = fromEraYear(yearInput, era)
   $('dawn-day').disabled = special
   if (!special && !(Number.isInteger(day) && day >= 1)) return showDawnError('Enter a day.', 'dawn-day')
-  if (!Number.isInteger(year) || year < FIRST_YEAR || year > LAST_YEAR) {
-    return showDawnError(`Choose a year from ${formatYear(FIRST_YEAR)} to ${formatYear(LAST_YEAR)}.`, 'dawn-year')
+  if (!Number.isInteger(yearInput) || year < FIRST_YEAR || year > LAST_YEAR) {
+    return showDawnError(`Choose a year from ${formatYear(FIRST_YEAR, era)} to ${formatYear(LAST_YEAR, era)}.`, 'dawn-year')
   }
-  const n = fromDawn(year, month, day, state.phase)
+  const n = fromDawn(year, month, day, state.model)
   if (n === null) {
-    if (special) return showDawnError(`${yearName(year)} has no Leap Day. Leap Day comes about every 4 years.`, 'dawn-year')
-    if (month === 13 && state.phase === 2) {
-      return showDawnError('In Phase 2, Mindfulness has 28 days; Year Day and Leap Day follow it.', 'dawn-day')
+    if (special) return showDawnError(`${yearName(year, era)} has no Leap Day. Leap Day comes about every 4 years.`, 'dawn-year')
+    if (month === 13 && state.model === 'equinox') {
+      return showDawnError('Aligned to the equinox, Mindfulness has 28 days; Year Day and Leap Day follow it.', 'dawn-day')
     }
     if (month === 13 && day > 28 && day <= 35) {
-      return showDawnError(`${yearName(year)} has no leap week, so Mindfulness ends on day 28.`, 'dawn-day')
+      return showDawnError(`${yearName(year, era)} has no leap week, so Mindfulness ends on day 28.`, 'dawn-day')
     }
     return showDawnError(
       month === 13 ? 'Mindfulness has 28 days, or 35 in a leap-week year.' : 'Months have 28 days.',
@@ -411,8 +430,8 @@ function renderBirthday() {
   const out = $('birth-out')
   const birth = readDate($('birth-input'), out)
   if (birth === null) return
-  const { phase } = state
-  const b = toDawn(birth, phase)
+  const { model, era } = state
+  const b = toDawn(birth, model)
   const name = dayName(b)
 
   let summary
@@ -424,16 +443,16 @@ function renderBirthday() {
   // The next five birthdays, starting with this year's if it hasn't passed.
   const rows = []
   for (let y = state.today.year; rows.length < 5 && y <= LAST_YEAR; y++) {
-    const n = fromDawn(y, b.special ?? b.month, b.day, phase)
-    if (n !== null && n > birth && n >= TODAY) rows.push(`<tr><td>${formatYear(y)}</td><td>${fmt('long', n)}</td></tr>`)
+    const n = fromDawn(y, b.special ?? b.month, b.day, model)
+    if (n !== null && n > birth && n >= TODAY) rows.push(`<tr><td>${formatYear(y, era)}</td><td>${fmt('long', n)}</td></tr>`)
   }
 
   out.innerHTML = `
     <p class="birth-summary">${summary}</p>
-    <p>You were born on ${longName(b)}, ${fmt('long', birth)}.</p>
+    <p>You were born on ${longName(b, era)}, ${fmt('long', birth)}.</p>
     <table class="next-birthdays">
       <caption>Your next birthdays</caption>
-      <thead><tr><th scope="col">Dawn year</th><th scope="col">Gregorian date</th></tr></thead>
+      <thead><tr><th scope="col">Year</th><th scope="col">Gregorian date</th></tr></thead>
       <tbody>${rows.join('')}</tbody>
     </table>`
 }
@@ -443,33 +462,71 @@ function renderBirthday() {
 
 // The date pickers cover the same years as the Dawn form and the year view.
 function setDateLimits() {
-  const [first, last] = dayRange(state.phase)
+  const [first, last] = dayRange(state.model)
   for (const input of [$('greg-input'), $('birth-input')]) {
     input.min = isoDate(first)
     input.max = isoDate(last)
   }
 }
 
+// The Dawn form's year field takes years in the chosen era.
+function setYearLimits() {
+  $('dawn-year').min = eraYear(FIRST_YEAR, state.era)
+  $('dawn-year').max = eraYear(LAST_YEAR, state.era)
+  $('year-era').textContent = state.era === 'human' ? ' (HE)' : ''
+}
+
+// The year-numbering rule shows this year in the Dawn and Human Eras, whichever era is chosen.
+function renderThisYear() {
+  $('this-year').textContent = formatYear(state.today.year)
+  $('this-year-he').textContent = formatYear(state.today.year, 'human')
+}
+
 function renderAll() {
-  state.today = toDawn(TODAY, state.phase)
+  state.today = toDawn(TODAY, state.model)
   state.gridYear ??= state.today.startYear
   setDateLimits()
-  setConvertDay(state.convertDay) // the two phases' ranges start on different days
+  setYearLimits()
+  setConvertDay(state.convertDay) // the two models' ranges start on different days
   fillMonthSelect()
-  $('this-year').textContent = formatYear(state.today.year)
+  renderThisYear()
   renderHero()
   renderYear()
   renderConverter()
   renderBirthday()
 }
 
-for (const radio of document.querySelectorAll('input[name="phase"]')) {
+for (const radio of document.querySelectorAll('input[name="model"]')) {
   radio.addEventListener('change', () => {
-    state.phase = Number(radio.value)
+    state.model = radio.value
     cancelAnnouncement()
     renderAll()
   })
 }
+for (const radio of document.querySelectorAll('input[name="era"]')) {
+  radio.addEventListener('change', () => {
+    state.era = radio.value
+    cancelAnnouncement()
+    renderAll()
+  })
+}
+
+// A link to a closed question opens it, since not every browser opens <details> for a fragment:
+// links clicked on the page, and the page's own URL on load or Back and Forward.
+const openQuestion = (hash) => {
+  if (!hash) return
+  let id
+  try {
+    id = decodeURIComponent(hash.slice(1))
+  } catch {
+    return // a malformed fragment such as #% names no question
+  }
+  const target = document.getElementById(id)
+  if (target instanceof HTMLDetailsElement) target.open = true
+}
+document.addEventListener('click', (e) => openQuestion(e.target.closest('a[href^="#"]')?.hash))
+window.addEventListener('hashchange', () => openQuestion(location.hash))
+openQuestion(location.hash)
 
 for (const [id, otherId, step] of [
   ['year-prev', 'year-next', -1],
@@ -503,9 +560,6 @@ for (const radio of document.querySelectorAll('input[name="show"]')) {
   radio.addEventListener('change', () => showDates(radio.value))
 }
 
-$('dawn-year').min = FIRST_YEAR
-$('dawn-year').max = LAST_YEAR
-
 $('greg-input').addEventListener('input', readGregInput)
 for (const id of ['dawn-month', 'dawn-day', 'dawn-year']) $(id).addEventListener('input', readDawnForm)
 $('birth-input').addEventListener('input', () => {
@@ -522,9 +576,9 @@ function refreshToday() {
   if (today === TODAY) return
   const followGrid = state.gridYear === state.today.startYear
   TODAY = today
-  state.today = toDawn(TODAY, state.phase)
+  state.today = toDawn(TODAY, state.model)
   if (followGrid) state.gridYear = state.today.startYear
-  $('this-year').textContent = formatYear(state.today.year)
+  renderThisYear()
   renderHero()
   renderYear()
   renderBirthday()
@@ -542,7 +596,14 @@ window.addEventListener('pageshow', (e) => {
 })
 setInterval(refreshToday, 60_000)
 
-// The sticky masthead wraps on narrow screens; scroll-padding-top in styles.css clears its height.
+// The settings panel is a popover only on phones; close it if the screen widens past that, where its
+// switches return to the header.
+matchMedia('(width > 44rem)').addEventListener('change', (e) => {
+  const panel = $('masthead-controls')
+  if (e.matches && panel.matches(':popover-open')) panel.hidePopover()
+})
+
+// The sticky masthead changes height with the screen; scroll-padding-top in styles.css clears it.
 new ResizeObserver(([entry]) => {
   document.documentElement.style.setProperty('--masthead-height', `${entry.borderBoxSize[0].blockSize}px`)
 }).observe(document.querySelector('.masthead'))
