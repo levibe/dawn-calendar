@@ -976,10 +976,12 @@ button:disabled {
   margin-bottom: var(--spacing-6);
 }
 
-/* Each month is a row of 28 moons, so the full moon's monthly slip shows as a diagonal. The discs
-   shrink to fit a phone, down to about 7px. Text on the tints is --night: --dusk falls below Lc 75. */
+/* Each month is a row of 28 moons, so the full moon's monthly slip shows as a diagonal. The table
+   fills the section and the discs take the width the names and notes leave, down to about 7px on a
+   phone. Text on the tints is --night: --dusk falls below Lc 75. */
 .moon-table {
-  --disc: 1.125rem;
+  --week-gap: var(--spacing-1);
+  width: 100%;
   border-collapse: separate;
   border-spacing: 0 2px;
   font-variant-numeric: tabular-nums lining-nums;
@@ -1003,6 +1005,12 @@ button:disabled {
   padding-right: var(--spacing-4a);
 }
 
+/* The name and note columns keep to their content; the discs get the rest. */
+.moon-table tbody th,
+.moon-table tbody td:last-child {
+  width: 1px;
+}
+
 /* A wider gap before each quarter and before Mindfulness. */
 .moon-table .starts-quarter > * {
   border-top: var(--spacing-3) solid transparent;
@@ -1021,16 +1029,20 @@ button:disabled {
   font-size: 0.875rem;
 }
 
+/* Every week gets an equal slot, so a 4-week month's discs match a 5-week Mindfulness. Leap Day
+   and Year Day take their days' share of a slot, gaps included, so their discs match too. */
 .moon-weeks {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(var(--weeks, 1), minmax(0, 1fr));
   gap: var(--spacing-3);
 }
 
 .moon-week {
-  flex: 0 1 auto;
   display: grid;
-  grid-template-columns: repeat(var(--days, 7), minmax(0, var(--disc)));
-  gap: var(--spacing-1);
+  grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
+  gap: var(--week-gap);
+  justify-self: start;
+  width: calc((100% + var(--week-gap)) * min(var(--days), 7) / 7 - var(--week-gap));
   border-radius: var(--radius-sm);
 }
 
@@ -1116,7 +1128,7 @@ button:disabled {
 
 @media (width <= 44rem) {
   .moon-table {
-    width: 100%;
+    --week-gap: 1px;
   }
 
   .moon-table th,
@@ -1146,18 +1158,8 @@ button:disabled {
     display: none;
   }
 
-  /* Every week gets an equal slot, so a 4-week month's discs match a 5-week Mindfulness. Leap Day
-     and Year Day take their days' share of a slot. */
   .moon-weeks {
-    display: grid;
-    grid-template-columns: repeat(var(--weeks, 1), minmax(0, 1fr));
     gap: var(--spacing-2);
-  }
-
-  .moon-week {
-    justify-self: start;
-    max-width: calc(100% * min(var(--days), 7) / 7);
-    gap: 1px;
   }
 
   /* Gregorian rows name their year where it changes, under the month, and Leap Day and Year Day
