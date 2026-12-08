@@ -1043,11 +1043,15 @@ button:disabled {
   grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
   gap: var(--week-gap);
   justify-self: start;
-  width: calc((100% + var(--week-gap)) * min(var(--days, 7), 7) / 7 - var(--week-gap));
+  width: calc((100% + var(--week-gap)) * min(var(--days, 7), 7) / 7 - var(--week-gap) + 2 * var(--bleed, 0px));
   border-radius: var(--radius-sm);
 }
 
+/* The hatching reaches 2px past the discs, like today's square, and widens to keep them the same size. */
 .moon-week.is-extra {
+  --bleed: 2px;
+  margin: calc(-1 * var(--bleed));
+  padding: var(--bleed);
   background: var(--hatch);
 }
 
@@ -1070,6 +1074,7 @@ button:disabled {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
 .moon-disc .dark {
@@ -1086,7 +1091,14 @@ button:disabled {
   stroke-width: 0.16;
 }
 
-.moon-day.is-full,
+/* The full moon's ring keeps to 2px at every disc size. */
+.moon-disc .ring {
+  fill: none;
+  stroke: var(--night);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
 .swatch-full {
   box-shadow: 0 0 0 2px var(--night);
 }
@@ -1099,12 +1111,6 @@ button:disabled {
   border-radius: var(--radius-sm);
   background: var(--sun);
   box-shadow: inset 0 0 0 2px var(--sun-edge);
-}
-
-.moon-day.is-today.is-full {
-  box-shadow:
-    inset 0 0 0 2px var(--sun-edge),
-    0 0 0 2px var(--night);
 }
 
 .swatch-full {
@@ -1496,13 +1502,16 @@ output {
     background: CanvasText;
   }
 
-  /* The discs are a picture of the Moon, so they keep their colours. Box shadows don't draw here, so
-     full moons and today take outlines instead. */
+  /* The discs are a picture of the Moon, so they keep their colours; the full moon's ring takes the
+     text colour. Box shadows don't draw here, so today and the legend's swatch take outlines instead. */
   .moon-disc {
     forced-color-adjust: none;
   }
 
-  .moon-day.is-full,
+  .moon-disc .ring {
+    stroke: CanvasText;
+  }
+
   .swatch-full {
     outline: 2px solid CanvasText;
   }

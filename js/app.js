@@ -332,15 +332,16 @@ function renderYear() {
 // ---------------------------------------------------------------------------
 // The Moon
 
-/** The Moon at `age` (0 new, 0.5 full), lit on the right while waxing, as seen from the north. */
-function moonDisc(age) {
+/** The Moon at `age` (0 new, 0.5 full), lit on the right while waxing, as seen from the north. A full
+    moon's ring is drawn in the same picture, so it stays centred on the disc at any size. */
+function moonDisc(age, full = false) {
   const waxing = age < 0.5
   const crescent = waxing ? age < 0.25 : age > 0.75
   // The lit half circle, then the terminator, half an ellipse, back to the top: it bulges toward
   // the lit side for a crescent and away from it past the quarter.
   const limb = `A1 1 0 0 ${waxing ? 1 : 0} 0 1`
   const terminator = `A${Math.abs(Math.cos(2 * Math.PI * age)).toFixed(3)} 1 0 0 ${waxing === crescent ? 0 : 1} 0 -1`
-  return `<svg class="moon-disc" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><circle class="dark" r="1" /><path class="lit" d="M0 -1 ${limb} ${terminator}Z" /><circle class="edge" r="1" /></svg>`
+  return `<svg class="moon-disc" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><circle class="dark" r="1" /><path class="lit" d="M0 -1 ${limb} ${terminator}Z" /><circle class="edge" r="1" />${full ? '<circle class="ring" r="1.35" />' : ''}</svg>`
 }
 
 function renderMoon() {
@@ -378,7 +379,7 @@ function renderMoon() {
     const isToday = n === TODAY
     const classes = ['moon-day', isFull && 'is-full', isToday && 'is-today'].filter(Boolean)
     const label = (isFull || isToday) && `${greg ? '' : `${dawnDate(n)}, `}${fmt('long', n)}${isFull ? ', full moon' : ''}${isToday ? ', today' : ''}`
-    return `<span class="${classes.join(' ')}">${label ? srOnly(label) : ''}${moonDisc(moonAge(n))}</span>`
+    return `<span class="${classes.join(' ')}">${label ? srOnly(label) : ''}${moonDisc(moonAge(n), isFull)}</span>`
   }
   // `columns` keeps short Gregorian months on the same 31-day grid as long ones.
   const week = (first, days, extra, columns = days) =>
