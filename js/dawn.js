@@ -261,9 +261,9 @@ export function dayName(dawn) {
   return `${MONTHS[dawn.month - 1]} ${dawn.day}`
 }
 
-/** "Justice 7, −2" */
+/** "Justice 7, Year −2" */
 export function longName(dawn) {
-  return `${dayName(dawn)}, ${formatYear(dawn.year)}`
+  return `${dayName(dawn)}, Year ${formatYear(dawn.year)}`
 }
 
 /** Mindfulness 29 to 35, the leap week of a Phase 1 long year. */

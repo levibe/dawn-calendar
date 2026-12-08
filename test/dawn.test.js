@@ -55,10 +55,10 @@ test('noon rule in East Africa Time picks the right equinox day', () => {
   assert.equal(equinoxDay(2026), dayNumber(2026, 3, 21)) // 17:46 EAT
 })
 
-test('6 December 2026 is Justice 7, −2, a Sunday', () => {
+test('6 December 2026 is Justice 7, Year −2, a Sunday', () => {
   const d = toDawn(dayNumber(2026, 12, 6))
   assert.equal(code(d), 'J7')
-  assert.equal(longName(d), 'Justice 7, −2')
+  assert.equal(longName(d), 'Justice 7, Year −2')
   assert.equal(d.year, -2)
   assert.equal(d.weekday, 6)
   assert.equal(weekday(dayNumber(2026, 12, 6)), 6)
