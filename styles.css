@@ -409,13 +409,15 @@ main > .hero {
   padding-top: clamp(var(--spacing-7), 7vw, var(--spacing-8a));
 }
 
-.hero-date {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  --hero-gap: clamp(var(--spacing-6), 4vw, var(--spacing-7a));
-  --text-min: var(--spacing-11a); /* the text column's narrowest width beside the code, wide enough for the era note */
-  gap: var(--spacing-6) var(--hero-gap);
+/* The site's two-column grid (see .rules), so the text starts on the same line whatever the day's code.
+   Stacked, the text sits closer under the code; the child selector outranks that shared rule's gap. */
+.hero > .hero-date {
+  row-gap: var(--spacing-6);
+  align-items: start;
+}
+
+/* The code's column, a container so the code can size to it. */
+.today-code-cell {
   container-type: inline-size;
 }
 
@@ -433,34 +435,21 @@ main > .hero {
   margin: 0;
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(7rem, 24vw, 17rem); /* without container units; see below */
+  font-size: clamp(5rem, 14vw, 10rem); /* without container units; see below */
   /* Dimmed in dark so the giant glyph doesn't glare. */
   color: light-dark(var(--night), color-mix(in srgb, var(--night) 85%, var(--sky)));
   line-height: 0.8;
   letter-spacing: -0.04em;
 }
 
-/* In @supports because the var()s would otherwise override the fallback above and then fail. */
+/* Fills its column with the widest code, M30 (2.88em wide), and stops at 11rem once the text drops below. */
 @supports (width: 1cqi) {
-  /* Leaves the text column --text-min beside the widest code, M30 (2.88em wide). */
   .today-code {
-    font-size: clamp(7rem, (100cqi - var(--hero-gap) - var(--text-min)) / 2.9, 17rem);
-  }
-
-  /* Below the width where 7rem and the text fit side by side (7rem × 2.9 + --text-min + the widest
-     --hero-gap, about 46.25rem), the text drops under the code, so the code sizes from the full row
-     again, shrinking past 7rem only on the narrowest phones. With the text below, the code has room
-     to be larger, so it grows as the text drops under it. */
-  @container (width < 46.5rem) {
-    .today-code {
-      font-size: clamp(min(7rem, 100cqi / 2.9), 26cqi, 100cqi / 2.9);
-    }
+    font-size: min(100cqi / 2.9, 11rem);
   }
 }
 
-/* Grows into the space beside the code, and wraps below it only when less than --text-min is left. */
 .today-text {
-  flex: 1 1 var(--text-min);
   max-width: var(--measure);
 }
 
@@ -598,7 +587,8 @@ main > .hero {
 /* How it works                                                        */
 
 .rules,
-.problems {
+.problems,
+.hero-date {
   margin: 0;
   display: grid;
   gap: var(--spacing-7a);
