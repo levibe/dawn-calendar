@@ -567,7 +567,7 @@ button:disabled {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  gap: var(--spacing-2) var(--spacing-4a);
+  gap: var(--spacing-1) var(--spacing-4);
 }
 
 .month .letter {
@@ -697,9 +697,8 @@ button:disabled {
 }
 
 /* The Gregorian view: real Gregorian months, each day with its Dawn code. */
-.greg-cap {
-  text-align: left;
-  padding-bottom: var(--spacing-2);
+.month .greg-cap {
+  padding-bottom: var(--spacing-4);
   font-family: var(--display);
   font-weight: 600;
 }
