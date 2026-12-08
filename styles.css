@@ -556,14 +556,14 @@ button:disabled {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: var(--spacing-4a);
+  gap: var(--spacing-2) var(--spacing-4a);
 }
 
 .month .letter {
   grid-row: span 2;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 1.6rem;
+  font-size: 2.25rem; /* about as tall as the name and dates beside it */
   line-height: 1;
 }
 
