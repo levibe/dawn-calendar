@@ -254,6 +254,11 @@ export function formatYear(year) {
   return year < 0 ? `−${-year}` : String(year)
 }
 
+/** "Year −2" */
+export function yearName(year) {
+  return `Year ${formatYear(year)}`
+}
+
 /** "Justice 7", "Year Day" or "Leap Day" */
 export function dayName(dawn) {
   if (dawn.special === 'year-day') return 'Year Day'
@@ -263,7 +268,7 @@ export function dayName(dawn) {
 
 /** "Justice 7, Year −2" */
 export function longName(dawn) {
-  return `${dayName(dawn)}, Year ${formatYear(dawn.year)}`
+  return `${dayName(dawn)}, ${yearName(dawn.year)}`
 }
 
 /** Mindfulness 29 to 35, the leap week of a Phase 1 long year. */

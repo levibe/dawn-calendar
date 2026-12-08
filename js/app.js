@@ -23,6 +23,7 @@ import {
   longName,
   isLeapWeek,
   formatYear,
+  yearName,
 } from './dawn.js'
 
 const $ = (id) => document.getElementById(id)
@@ -151,7 +152,7 @@ function renderYear() {
   // at the end of Mindfulness, so mark both.
   const equinoxes = [equinoxDay(Y), equinoxDay(Y + 1)]
 
-  $('year-title').textContent = `Year ${formatYear(year)}`
+  $('year-title').textContent = yearName(year)
   const extras = phase === 1 ? (long ? 'a leap week' : '') : long ? 'Year Day and Leap Day' : 'Year Day'
   $('year-span').textContent =
     `${fmt('medium', start)} to ${fmt('medium', start + length - 1)}: ${length} days` +
@@ -315,12 +316,12 @@ function readDawnForm() {
   }
   const n = fromDawn(year, month, day, state.phase)
   if (n === null) {
-    if (special) return showDawnError(`Year ${formatYear(year)} has no Leap Day. Leap Day comes about every 4 years.`)
+    if (special) return showDawnError(`${yearName(year)} has no Leap Day. Leap Day comes about every 4 years.`)
     if (month === 13 && state.phase === 2) {
       return showDawnError('In Phase 2, Mindfulness has 28 days; Year Day and Leap Day follow it.')
     }
     if (month === 13 && day > 28 && day <= 35) {
-      return showDawnError(`Year ${formatYear(year)} has no leap week, so Mindfulness ends on day 28.`)
+      return showDawnError(`${yearName(year)} has no leap week, so Mindfulness ends on day 28.`)
     }
     return showDawnError(month === 13 ? 'Mindfulness has 28 days, or 35 in a leap-week year.' : 'Months have 28 days.')
   }
