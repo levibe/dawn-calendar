@@ -266,7 +266,10 @@ main > .hero {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--spacing-6) clamp(var(--spacing-6), 4vw, var(--spacing-7a));
+  --hero-gap: clamp(var(--spacing-6), 4vw, var(--spacing-7a));
+  --text-min: 18rem; /* the text column's narrowest width beside the code */
+  gap: var(--spacing-6) var(--hero-gap);
+  container-type: inline-size;
 }
 
 .today-label {
@@ -283,7 +286,11 @@ main > .hero {
   margin: 0;
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(7rem, 24vw, 17rem);
+  font-size: clamp(7rem, 24vw, 17rem); /* for browsers without container units */
+  /* Leaves the text column --text-min beside the widest code, M30 (2.88em wide). At the 7rem floor
+     there isn't room, so the text drops below instead; on the narrowest phones the floor gives way
+     so the code still fits the column. */
+  font-size: clamp(min(7rem, 100cqi / 2.9), (100cqi - var(--hero-gap) - var(--text-min)) / 2.9, 17rem);
   /* Dimmed in dark so the giant glyph doesn't glare. */
   color: light-dark(var(--night), color-mix(in srgb, var(--night) 85%, var(--sky)));
   line-height: 0.8;
@@ -291,11 +298,17 @@ main > .hero {
 }
 
 .today-text {
+  flex: 1 1 var(--text-min);
   padding-bottom: var(--spacing-3);
 }
 
 .today-text p {
   margin: 0;
+  text-wrap: pretty;
+}
+
+.today-long span {
+  white-space: nowrap;
 }
 
 .today-long {

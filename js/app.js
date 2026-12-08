@@ -95,7 +95,11 @@ const quarterOf = (month) => (month === 13 ? 'rest' : `q${Math.ceil(month / 3)}`
 function renderHero() {
   const d = state.today
   $('today-code').textContent = code(d)
-  $('today-long').textContent = longName(d)
+  // longName() in two unbreakable halves, so a narrow column breaks only after the comma.
+  const halves = [`${dayName(d)},`, yearName(d.year)].map((text) =>
+    Object.assign(document.createElement('span'), { textContent: text }),
+  )
+  $('today-long').replaceChildren(halves[0], ' ', halves[1])
   $('today-greg').textContent = fmt('long', TODAY)
   $('today-note').textContent = d.special
     ? 'Today sits outside the week: it belongs to no month and no weekday.'
