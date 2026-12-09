@@ -341,7 +341,7 @@ function moonDisc(age, full = false) {
   // the lit side for a crescent and away from it past the quarter.
   const limb = `A1 1 0 0 ${waxing ? 1 : 0} 0 1`
   const terminator = `A${Math.abs(Math.cos(2 * Math.PI * age)).toFixed(3)} 1 0 0 ${waxing === crescent ? 0 : 1} 0 -1`
-  return `<svg class="moon-disc" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><circle class="dark" r="1" /><path class="lit" d="M0 -1 ${limb} ${terminator}Z" /><circle class="edge" r="1" />${full ? '<circle class="ring" r="1.35" />' : ''}</svg>`
+  return `<svg class="moon-disc" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><circle class="dark" r="1" /><path class="lit" d="M0 -1 ${limb} ${terminator}Z" /><circle class="edge" r="1" />${full ? '<circle class="ring" r="1.33" />' : ''}</svg>`
 }
 
 function renderMoon() {
@@ -705,6 +705,7 @@ function wireYearNav(nav, key, render) {
 }
 wireYearNav('year', 'gridYear', renderYear)
 wireYearNav('moon', 'moonYear', renderMoon)
+$('moon-legend-full').innerHTML = moonDisc(0.5, true)
 
 for (const radio of document.querySelectorAll('input[name="moon-show"]')) {
   radio.addEventListener('change', () => {
