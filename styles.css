@@ -1005,11 +1005,14 @@ button:disabled {
   padding-right: var(--spacing-4a);
 }
 
-/* The name and note columns have fixed widths, so the discs stay one size from year to year; a long
-   name or note wraps instead. The discs get the rest. */
-.moon-table thead th:first-child,
-.moon-table thead th:last-child {
+/* The name and note columns have fixed widths, so the discs stay one size from year to year. The note
+   column fits a blue moon's two dates on one line; the discs get the rest. */
+.moon-table thead th:first-child {
   width: var(--spacing-9a);
+}
+
+.moon-table thead th:last-child {
+  width: var(--spacing-10);
 }
 
 /* A wider gap before each quarter and before Mindfulness. */
@@ -1043,17 +1046,21 @@ button:disabled {
   grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
   gap: var(--week-gap);
   justify-self: start;
-  width: calc((100% + var(--week-gap)) * min(var(--days, 7), 7) / 7 - var(--week-gap));
+  width: calc((100% + var(--week-gap)) * min(var(--days, 7), 7) / 7 - var(--week-gap) + 2 * var(--bleed, 0px));
   border-radius: var(--radius-sm);
 }
 
+/* The hatching reaches 2px past the discs, like today's square, and widens to keep them the same size. */
 .moon-week.is-extra {
+  --bleed: 2px;
+  margin: calc(-1 * var(--bleed));
+  padding: var(--bleed);
   background: var(--hatch);
 }
 
-/* Gregorian months have no quarter tint. */
+/* Gregorian months have no quarter tint. background-color alone keeps the quarter gap's clip. */
 .moon-table .plain {
-  background: var(--paper);
+  background-color: var(--paper);
 }
 
 .moon-table thead .moon-week {
@@ -1062,14 +1069,17 @@ button:disabled {
   text-align: center;
 }
 
-.moon-day {
-  border-radius: 50%;
+/* A full moon's ring overflows its box, so it paints above a neighbouring today square. */
+.moon-day.is-full {
+  position: relative;
+  z-index: 1;
 }
 
 .moon-disc {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
 .moon-disc .dark {
@@ -1086,9 +1096,12 @@ button:disabled {
   stroke-width: 0.16;
 }
 
-.moon-day.is-full,
-.swatch-full {
-  box-shadow: 0 0 0 2px var(--night);
+/* The full moon's ring scales with its disc: about 2px past the disc's box on desktop, inside today's
+   square and the leap week's hatching. */
+.moon-disc .ring {
+  fill: none;
+  stroke: var(--night);
+  stroke-width: 0.22;
 }
 
 /* Today's sun square reaches 2px past the disc, which the padding keeps the same size. */
@@ -1101,18 +1114,10 @@ button:disabled {
   box-shadow: inset 0 0 0 2px var(--sun-edge);
 }
 
-.moon-day.is-today.is-full {
-  box-shadow:
-    inset 0 0 0 2px var(--sun-edge),
-    0 0 0 2px var(--night);
-}
-
+/* The legend draws the same full-moon disc as the table. */
 .swatch-full {
-  width: var(--spacing-4a);
-  height: var(--spacing-4a);
-  margin: var(--spacing-1);
-  border-radius: 50%;
-  background: var(--moon-lit);
+  width: var(--spacing-5);
+  height: var(--spacing-5);
 }
 
 .moon-full {
@@ -1146,6 +1151,11 @@ button:disabled {
 
   .moon-table .letter {
     min-width: 1.25em;
+  }
+
+  /* Small discs need a heavier ring to read; it still clears the disc's rim. */
+  .moon-disc .ring {
+    stroke-width: 0.32;
   }
 
   /* Letters only, or a Gregorian month's short name, and the short notes. */
@@ -1496,16 +1506,17 @@ output {
     background: CanvasText;
   }
 
-  /* The discs are a picture of the Moon, so they keep their colours. Box shadows don't draw here, so
-     full moons and today take outlines instead. */
+  /* The discs are a picture of the Moon, so they keep their colours; the full moon's ring takes the
+     text colour. Box shadows don't draw here, so today takes an outline instead. */
   .moon-disc {
     forced-color-adjust: none;
   }
 
-  .moon-day.is-full,
-  .swatch-full {
-    outline: 2px solid CanvasText;
+  .moon-disc .ring {
+    stroke: CanvasText;
   }
+
+
 
   .moon-day.is-today {
     outline: 2px solid Highlight;
